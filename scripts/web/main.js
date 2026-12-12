@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { resolveColor } from 'syx-design-system/js/syx-colors.js';      // los colores de SYX son oklch(): three.js los necesita en hex
 
 const N = window.PERSONAJE || 'REP_Priya';        // nombre del objeto cabeza en Blender; lo pone exportar_web.py
 const EX = ['alegre', 'enfado', 'sorpresa', 'triste'];
@@ -56,11 +57,12 @@ function poseEn(id, t) {
 function poseArco(id, t) { const o = poseEn(id, t); o.turn = poseEn(id, t + .07).turn; o.tilt = poseEn(id, t - .07).tilt; return o; }
 
 const q = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
-if (q.ui === '0') document.body.classList.add('sinpanel');
+if (q.ui === '0') document.getElementById('visor').classList.add('is-sin-panel');
+if (q.tema === 'claro' || q.tema === 'oscuro') document.documentElement.dataset.theme = q.tema === 'oscuro' ? 'dark' : 'light';
 const lienzo = document.getElementById('lienzo');
 const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-const escena = new THREE.Scene(); escena.background = new THREE.Color(0xcfd2d8);
+const escena = new THREE.Scene(); escena.background = new THREE.Color();
 const camara = new THREE.PerspectiveCamera(26, 1, .01, 20);
 const VISTAS = { tres: [.34, .13, .92], frente: [0, .1, 1], perfil: [1, .1, .05], atras: [-.5, .16, -.82], abajo: [.3, -.25, .85] };
 camara.position.set(...(VISTAS[q.cam] || VISTAS.tres));
@@ -70,7 +72,13 @@ const orbita = new OrbitControls(camara, lienzo); orbita.target.set(...(q.mira ?
 escena.add(new THREE.HemisphereLight(0xffffff, 0x7c8494, 1.5));
 const sol = new THREE.DirectionalLight(0xfff4e6, 2.3); sol.position.set(.6, 1.1, 1.2); escena.add(sol);
 const contra = new THREE.DirectionalLight(0xbfd0ff, .9); contra.position.set(-.8, .5, -1); escena.add(contra);
-const suelo = new THREE.Mesh(new THREE.CircleGeometry(.22, 48), new THREE.MeshBasicMaterial({ color: 0xbfc3ca })); suelo.rotation.x = -Math.PI / 2; suelo.position.y = -.118; escena.add(suelo);
+const suelo = new THREE.Mesh(new THREE.CircleGeometry(.22, 48), new THREE.MeshBasicMaterial()); suelo.rotation.x = -Math.PI / 2; suelo.position.y = -.118; escena.add(suelo);
+// El fondo y el suelo salen de los tokens del proyecto (rostros.css), que leen los semánticos de SYX: cambian con el tema y con el modo oscuro.
+const oscuro = matchMedia('(prefers-color-scheme: dark)');
+function colores() { escena.background.set(resolveColor('--rostros-escena-fondo')); suelo.material.color.set(resolveColor('--rostros-escena-suelo')); }
+colores(); oscuro.addEventListener('change', () => { colores(); pintarModo(); });
+function esOscuro() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : oscuro.matches; }
+function pintarModo() { const i = document.getElementById('oscuro'); if (i) i.checked = esOscuro(); }
 
 const ctl = { ...DEF }; let raiz, giro, cabeza, mallas = [], y0 = 0;
 const estado = { seq: q.seq || null, t: 0, bucle: true, vida: q.vida !== '0', pelo: true, mirar: false, pausa: false };
@@ -137,20 +145,21 @@ const $ = id => document.getElementById(id); const desliz = {};
 function pintarDeslizadores() { for (const k in desliz) { desliz[k].value = ctl[k]; desliz[k].nextElementSibling.textContent = (+ctl[k]).toFixed(Math.abs(ctl[k]) >= 10 ? 0 : 2); } }
 function interfaz() {
   for (const id in SEQS) {
-    const b = document.createElement('button'); b.innerHTML = `<b>${SEQS[id].nombre}</b><span>${SEQS[id].nota}</span>`; b.dataset.seq = id;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'rostros-prueba'; b.innerHTML = `<span class="rostros-prueba__nombre">${SEQS[id].nombre}</span><span class="rostros-prueba__nota">${SEQS[id].nota}</span>`; b.dataset.seq = id;
     b.onclick = () => { estado.seq = id; estado.t = 0; estado.pausa = false; marcar(); }; $('pruebas').append(b);
   }
   for (const [k, lo, hi, et] of CONTROLES) {
-    const f = document.createElement('label'); f.innerHTML = `<span>${et}</span><input type="range" min="${lo}" max="${hi}" step="${(hi - lo) / 200}"><output></output>`;
+    const f = document.createElement('label'); f.className = 'rostros-deslizador'; f.innerHTML = `<span>${et}</span><input class="rostros-deslizador__control" type="range" min="${lo}" max="${hi}" step="${(hi - lo) / 200}"><output class="rostros-deslizador__valor"></output>`;
     const i = f.querySelector('input'); i.oninput = () => { estado.seq = null; marcar(); ctl[k] = +i.value; pintarDeslizadores(); }; desliz[k] = i; $('controles').append(f);
   }
   $('parar').onclick = () => { estado.seq = null; Object.assign(ctl, DEF); pintarDeslizadores(); marcar(); };
   for (const k of ['bucle', 'vida', 'pelo', 'mirar']) { $(k).checked = estado[k]; $(k).onchange = () => { estado[k] = $(k).checked; }; }
-  for (const v in VISTAS) { const b = document.createElement('button'); b.textContent = { tres: '3/4', frente: 'Frente', perfil: 'Perfil', atras: 'Detrás', abajo: 'Desde abajo' }[v]; b.onclick = () => { camara.position.set(...VISTAS[v]); orbita.update(); }; $('vistas').append(b); }
+  for (const v in VISTAS) { const b = document.createElement('button'); b.type = 'button'; b.className = 'atom-btn atom-btn--tertiary atom-btn--size-sm'; b.textContent = { tres: '3/4', frente: 'Frente', perfil: 'Perfil', atras: 'Detrás', abajo: 'Desde abajo' }[v]; b.onclick = () => { camara.position.set(...VISTAS[v]); orbita.update(); }; $('vistas').append(b); }
   addEventListener('pointermove', e => { const r = lienzo.getBoundingClientRect(); raton.x = -cl(((e.clientX - r.left) / r.width - .5) * 2.4, -1, 1); raton.y = -cl(((e.clientY - r.top) / r.height - .4) * 2.4, -1, 1); });
-  pintarDeslizadores(); marcar();
+  $('oscuro').onchange = () => { document.documentElement.dataset.theme = $('oscuro').checked ? 'dark' : 'light'; colores(); };
+  pintarModo(); pintarDeslizadores(); marcar();
 }
-function marcar() { for (const b of $('pruebas').children) b.classList.toggle('activa', b.dataset.seq === estado.seq); }
+function marcar() { for (const b of $('pruebas').children) b.setAttribute('aria-pressed', String(b.dataset.seq === estado.seq)); }
 function medir() { const w = lienzo.clientWidth, h = lienzo.clientHeight; if (lienzo.width !== Math.round(w * renderer.getPixelRatio()) || lienzo.height !== Math.round(h * renderer.getPixelRatio())) { renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix(); } }
 
 // ---------- carga

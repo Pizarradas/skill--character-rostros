@@ -1,49 +1,59 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-syx-theme="syx-sketch">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="rostros:objeto" content="__OBJETO__">
+<meta name="rostros:caras" content="__CARAS__">
 <title>__TITULO__ · prueba de animación en three.js</title>
-<style>
-  :root { --tinta: #1c2230; --suave: #5b6475; --linea: #d9dce3; --papel: #f5f6f8; --acento: #1e3aff; }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body { display: grid; grid-template-columns: 340px 1fr; font: 14px/1.4 system-ui, "Segoe UI", sans-serif; color: var(--tinta); background: #cfd2d8; }
-  aside { background: var(--papel); border-right: 1px solid var(--linea); overflow-y: auto; padding: 20px 18px 28px; }
-  h1 { font-size: 17px; margin: 0 0 2px; } h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); margin: 22px 0 8px; font-weight: 600; }
-  p { margin: 0; color: var(--suave); }
-  #pruebas { display: grid; gap: 6px; }
-  #pruebas button { text-align: left; padding: 8px 10px; display: grid; gap: 1px; }
-  #pruebas button span { color: var(--suave); font-size: 12px; }
-  button { font: inherit; color: inherit; background: #fff; border: 1px solid var(--linea); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
-  button:hover { border-color: #aab1c0; } button:focus-visible, input:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
-  button.activa { border-color: var(--acento); box-shadow: inset 3px 0 0 var(--acento); }
-  .fila { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; align-items: center; }
-  .fila label { display: flex; gap: 6px; align-items: center; }
-  #controles label { display: grid; grid-template-columns: 96px 1fr 40px; gap: 8px; align-items: center; padding: 2px 0; }
-  #controles output { font-variant-numeric: tabular-nums; text-align: right; color: var(--suave); font-size: 12px; }
-  input[type=range] { width: 100%; accent-color: var(--acento); }
-  main { position: relative; min-width: 0; } canvas { width: 100%; height: 100%; display: block; touch-action: none; }
-  #datos { position: absolute; left: 14px; bottom: 12px; font-size: 12px; color: #2b3242; background: rgba(255,255,255,.72); padding: 4px 8px; border-radius: 5px; font-variant-numeric: tabular-nums; }
-  .sinpanel { grid-template-columns: 1fr; } .sinpanel aside, .sinpanel #datos { display: none; }
-  @media (max-width: 760px) { body { grid-template-columns: 1fr; grid-template-rows: 55vh auto; } main { order: -1; } aside { border-right: 0; border-top: 1px solid var(--linea); } }
-</style>
+<style>__SYX__</style>
+<style>__CSS__</style>
 </head>
 <body>
-<aside>
-  <h1>__TITULO__ · prueba en three.js</h1>
-  <p>Cabeza de BASE-ESTILIZADA exportada de Blender con sus controles. Arrastra para girar la vista, rueda para acercar.</p>
-  <h2>Pruebas</h2>
-  <div id="pruebas"></div>
-  <div class="fila"><button id="parar">Parar y poner a cero</button><label><input type="checkbox" id="bucle"> Repetir</label></div>
-  <h2>Automático</h2>
-  <div class="fila"><label><input type="checkbox" id="vida"> Parpadeo y respiración</label><label><input type="checkbox" id="pelo"> Inercia del pelo</label><label><input type="checkbox" id="mirar"> Seguir el puntero</label></div>
-  <h2>Vista</h2>
-  <div class="fila" id="vistas"></div>
-  <h2>Controles</h2>
-  <div id="controles"></div>
-</aside>
-<main><canvas id="lienzo"></canvas><div id="datos">Cargando…</div></main>
+<div class="org-app-shell org-app-shell--full rostros-visor" id="visor">
+  <header class="org-app-shell__header rostros-visor__cabecera">
+    <span class="org-app-shell__brand">character-rostros</span>
+    <span class="atom-pill atom-pill--neutral">three.js</span>
+    <div class="org-app-shell__actions">
+      <label class="atom-switch"><input class="atom-switch__input" type="checkbox" role="switch" id="oscuro"><span class="atom-switch__slider" aria-hidden="true"></span><span class="atom-switch__label">Modo oscuro</span></label>
+      <a class="atom-btn atom-btn--secondary atom-btn--size-sm" href="../PERSONAJES.html">Personajes</a>
+    </div>
+  </header>
+  <aside class="org-app-shell__sidebar rostros-visor__panel" aria-label="Controles del personaje">
+    <div class="layout-stack layout-stack--lg">
+      <div class="layout-stack layout-stack--xs">
+        <h1 class="atom-title atom-title--h4">__TITULO__</h1>
+        <p class="atom-txt">Cabeza de BASE-ESTILIZADA exportada de Blender con sus controles. Arrastra para girar la vista, rueda para acercar.</p>
+      </div>
+      <section class="layout-stack layout-stack--sm" aria-labelledby="t-pruebas">
+        <h2 class="atom-title atom-title--h6" id="t-pruebas">Pruebas</h2>
+        <div class="rostros-pruebas" id="pruebas"></div>
+        <div class="layout-cluster">
+          <button class="atom-btn atom-btn--secondary atom-btn--size-sm" type="button" id="parar">Parar y poner a cero</button>
+          <label class="atom-switch"><input class="atom-switch__input" type="checkbox" role="switch" id="bucle"><span class="atom-switch__slider" aria-hidden="true"></span><span class="atom-switch__label">Repetir</span></label>
+        </div>
+      </section>
+      <section class="layout-stack layout-stack--sm" aria-labelledby="t-auto">
+        <h2 class="atom-title atom-title--h6" id="t-auto">Automático</h2>
+        <label class="atom-switch"><input class="atom-switch__input" type="checkbox" role="switch" id="vida"><span class="atom-switch__slider" aria-hidden="true"></span><span class="atom-switch__label">Parpadeo y respiración</span></label>
+        <label class="atom-switch"><input class="atom-switch__input" type="checkbox" role="switch" id="pelo"><span class="atom-switch__slider" aria-hidden="true"></span><span class="atom-switch__label">Inercia del pelo</span></label>
+        <label class="atom-switch"><input class="atom-switch__input" type="checkbox" role="switch" id="mirar"><span class="atom-switch__slider" aria-hidden="true"></span><span class="atom-switch__label">Seguir el puntero</span></label>
+      </section>
+      <section class="layout-stack layout-stack--sm" aria-labelledby="t-vista">
+        <h2 class="atom-title atom-title--h6" id="t-vista">Vista</h2>
+        <div class="layout-cluster" id="vistas"></div>
+      </section>
+      <section class="layout-stack layout-stack--sm" aria-labelledby="t-controles">
+        <h2 class="atom-title atom-title--h6" id="t-controles">Controles</h2>
+        <div class="layout-stack layout-stack--xs" id="controles"></div>
+      </section>
+    </div>
+  </aside>
+  <main class="org-app-shell__main rostros-escena">
+    <canvas class="rostros-escena__lienzo" id="lienzo" aria-label="Vista 3D de __TITULO__"></canvas>
+    <div class="rostros-escena__datos" id="datos" role="status">Cargando…</div>
+  </main>
+</div>
 <script id="glb" type="application/octet-stream">__GLB__</script>
 <script>window.PERSONAJE = "__OBJETO__";</script>
 <script>__JS__</script>

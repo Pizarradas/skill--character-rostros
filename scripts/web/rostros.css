@@ -1,0 +1,299 @@
+/* CSS propio de las páginas web de character-rostros. Se apoya en SYX (syx-design-system, tema syx-sketch):
+   aquí solo va lo que SYX no trae. Prefijo del proyecto: rostros-. Contrato: node_modules/syx-design-system/CONSUMING.md */
+@layer syx.reset, syx.base, syx.tokens, syx.atoms, syx.molecules, syx.organisms, syx.app, syx.utilities;
+
+/* paso 1 · los tokens del proyecto leen papeles semánticos (aquí pueden ir longitudes literales; colores, nunca) */
+:root {
+  --rostros-panel-ancho: 23rem;
+  --rostros-escena-alto-movil: 55dvh;
+  --rostros-escena-fondo: var(--semantic-color-bg-tertiary);
+  --rostros-escena-suelo: var(--semantic-color-border-default);
+  --rostros-datos-color: var(--semantic-color-text-secondary);
+  --rostros-datos-fondo: var(--semantic-color-bg-primary);
+  --rostros-datos-borde: var(--semantic-color-border-subtle);
+  --rostros-datos-margen: var(--semantic-space-component-md);
+  --rostros-datos-relleno: var(--semantic-space-component-xs) var(--semantic-space-component-sm);
+  --rostros-datos-radio: var(--semantic-border-radius-sm);
+  --rostros-datos-letra: var(--semantic-font-size-caption);
+  --rostros-cifras-familia: var(--semantic-font-family-mono);
+  --rostros-movimiento: var(--semantic-duration-fast) var(--semantic-easing-out);
+  --rostros-prueba-paso: -1px;
+  --rostros-prueba-pulsada: 0.985;
+  --rostros-ficha-zoom: 1.03;
+  --rostros-prueba-color: var(--semantic-color-text-primary);
+  --rostros-prueba-nota: var(--semantic-color-text-secondary);
+  --rostros-prueba-fondo: var(--semantic-color-bg-primary);
+  --rostros-prueba-fondo-activa: var(--semantic-color-bg-secondary);
+  --rostros-prueba-borde: var(--semantic-color-border-default);
+  --rostros-prueba-borde-encima: var(--semantic-color-border-strong);
+  --rostros-prueba-acento: var(--semantic-color-primary);
+  --rostros-prueba-relleno: var(--semantic-space-component-sm) var(--semantic-space-component-md);
+  --rostros-prueba-radio: var(--semantic-border-radius-default);
+  --rostros-prueba-letra-nota: var(--semantic-font-size-caption);
+  --rostros-pruebas-hueco: var(--semantic-space-stack-xs);
+  --rostros-deslizador-etiqueta: 7rem;
+  --rostros-deslizador-valor: 3rem;
+  --rostros-deslizador-hueco: var(--semantic-space-inline-sm);
+  --rostros-deslizador-acento: var(--semantic-color-primary);
+  --rostros-deslizador-color: var(--semantic-color-text-primary);
+  --rostros-deslizador-valor-color: var(--semantic-color-text-secondary);
+  --rostros-deslizador-letra: var(--semantic-font-size-body-small);
+  --rostros-deslizador-letra-valor: var(--semantic-font-size-caption);
+  --rostros-ficha-alto: 16rem;
+  --rostros-ficha-fondo: var(--semantic-color-bg-tertiary);
+  --rostros-ficha-color: var(--semantic-color-text-tertiary);
+  --rostros-ficha-letra: var(--semantic-font-size-h1);
+  --rostros-indice-relleno: var(--semantic-space-layout-md);
+}
+
+/* ───────── IDENTIDAD «ARCILLA» ─────────
+   El taller donde se modelan las cabezas: papel cálido, tinta casi negra y un solo acento, el del barro cocido. La interfaz se queda neutra
+   para que el color lo ponga el personaje. El HTML no cambia: toda la identidad son tokens de SYX que ya existen, sobrescritos fuera de capa
+   (CONSUMING.md, sección 6), en claro y en oscuro. Criterios de taste-skill (tasteskill.dev): 90–95 % neutro, un acento, sin violeta, tinta cálida
+   en vez de negro, pesos 400 y 500, nada por debajo de 13 px, etiquetas sin espaciado de versalitas, radio suave, una sola curva de salida. */
+/* [data-theme="light"] se repite porque SYX fija ahí su modo claro con más peso que :root */
+:root, :root[data-theme="light"] {
+  /* color · claro */
+  --semantic-color-bg-primary: oklch(0.985 0.006 85);
+  --semantic-color-bg-secondary: oklch(0.962 0.009 85);
+  --semantic-color-bg-tertiary: oklch(0.925 0.013 80);
+  --semantic-color-bg-inverse: oklch(0.22 0.012 60);
+  --semantic-color-bg-emphasis: oklch(0.22 0.012 60);
+  --semantic-color-text-primary: oklch(0.22 0.012 60);
+  --semantic-color-text-secondary: oklch(0.38 0.014 60);
+  --semantic-color-text-tertiary: oklch(0.47 0.014 60);
+  --semantic-color-text-disabled: oklch(0.70 0.012 70);
+  --semantic-color-text-inverse: oklch(0.985 0.006 85);
+  --semantic-color-on-emphasis: oklch(0.985 0.006 85);
+  --semantic-color-border-subtle: oklch(0.90 0.010 80);
+  --semantic-color-border-default: oklch(0.85 0.012 78);
+  --semantic-color-border-control: oklch(0.58 0.014 65);
+  --semantic-color-border-strong: oklch(0.22 0.012 60);
+  --semantic-color-primary: oklch(0.52 0.15 38);
+  --semantic-color-primary-text: oklch(0.46 0.14 38);
+  --semantic-color-primary-strong: oklch(0.44 0.14 38);
+  --semantic-color-state-hover-primary: oklch(0.46 0.14 38);
+  --semantic-color-on-primary: oklch(0.985 0.006 85);
+  --semantic-color-text-on-primary: oklch(0.985 0.006 85);
+  --semantic-color-secondary: oklch(0.22 0.012 60);
+  --semantic-color-secondary-text: oklch(0.22 0.012 60);
+  --semantic-color-secondary-strong: oklch(0.22 0.012 60);
+  --semantic-color-state-hover-secondary: oklch(0.22 0.012 60);
+  --semantic-color-on-secondary: oklch(0.985 0.006 85);
+  --semantic-color-tertiary: oklch(0.38 0.014 60);
+  --semantic-color-tertiary-text: oklch(0.38 0.014 60);
+  --semantic-color-state-hover-tertiary: oklch(0.22 0.012 60);
+  --semantic-color-border-focus: oklch(0.52 0.15 38);
+  --semantic-focus-ring-color: oklch(0.52 0.15 38);
+  --semantic-color-state-focus: oklch(0.52 0.15 38);
+  --semantic-color-link-default: oklch(0.46 0.14 38);
+  --semantic-color-link-hover: oklch(0.22 0.012 60);
+  --semantic-color-link-visited: oklch(0.46 0.14 38);
+  --semantic-color-link-active: oklch(0.52 0.15 38);
+  --semantic-color-selection-bg: oklch(0.52 0.15 38);
+  --semantic-color-selection-text: oklch(0.985 0.006 85);
+  --semantic-color-code-inline-bg: oklch(0.925 0.013 80);
+  --semantic-color-code-inline-fg: oklch(0.22 0.012 60);
+  --semantic-color-code-inline-border: oklch(0.85 0.012 78);
+
+  /* tipografía: Bricolage Grotesque para rotular, Instrument Sans para leer, DM Mono para las cifras del visor */
+  --semantic-font-family-heading: "Bricolage Grotesque", "Arial Narrow", Arial, sans-serif;
+  --semantic-font-family-heading-md: "Bricolage Grotesque", "Arial Narrow", Arial, sans-serif;
+  --semantic-font-family-primary: "Instrument Sans", Arial, sans-serif;
+  --semantic-font-family-primary-bold: "Instrument Sans", Arial, sans-serif;
+  --semantic-font-family-mono: "DM Mono", ui-monospace, Consolas, monospace;
+  --semantic-font-weight-bold: 500;
+  --semantic-font-weight-black: 500;
+  --semantic-font-weight-primary-bold: 500;
+  --semantic-font-weight-heading: 500;
+  --semantic-font-size-h1: clamp(2.375rem, 1.6rem + 3.2vw, 4.5rem);
+  --semantic-font-size-h2: clamp(1.875rem, 1.45rem + 1.8vw, 3rem);
+  --semantic-font-size-h4: 1.75rem;
+  --semantic-font-size-h5: 1.375rem;
+  --semantic-font-size-h6: 1.0625rem;
+  --semantic-font-size-body: 1rem;
+  --semantic-font-size-caption: 0.8125rem;
+  --semantic-font-size-overline: 0.8125rem;
+  --semantic-letter-spacing-wide: 0;
+  --semantic-letter-spacing-wider: 0;
+
+  /* forma: radio suave (8 / 12 / 20), sin sombras duras */
+  --semantic-border-radius-sm: 0.5rem;
+  --semantic-border-radius-default: 0.5rem;
+  --semantic-border-radius-lg: 0.75rem;
+  --semantic-border-radius-xl: 1.25rem;
+  --semantic-border-radius-2xl: 1.25rem;
+  --semantic-shadow-hard-offset: 0;
+  --semantic-shadow-hard-sm: none;
+  --semantic-shadow-hard: none;
+  --semantic-shadow-hard-lg: none;
+  --semantic-shadow-sm: 0 1px 2px oklch(0.22 0.012 60 / 0.18);
+  --semantic-shadow-md: 0 6px 20px oklch(0.22 0.012 60 / 0.10);
+
+  /* movimiento: 150 ms y una sola curva de salida, sin rebote */
+  --semantic-duration-fast: 0.15s;
+  --semantic-duration-base: 0.2s;
+  --semantic-easing-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --semantic-easing-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* color · oscuro: carbón cálido, el mismo barro más claro */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --semantic-color-bg-primary: oklch(0.19 0.008 60);
+  --semantic-color-bg-secondary: oklch(0.225 0.009 60);
+  --semantic-color-bg-tertiary: oklch(0.27 0.010 60);
+  --semantic-color-bg-inverse: oklch(0.95 0.008 85);
+  --semantic-color-bg-emphasis: oklch(0.95 0.008 85);
+  --semantic-color-text-primary: oklch(0.95 0.008 85);
+  --semantic-color-text-secondary: oklch(0.82 0.010 80);
+  --semantic-color-text-tertiary: oklch(0.70 0.012 75);
+  --semantic-color-text-disabled: oklch(0.48 0.010 65);
+  --semantic-color-text-inverse: oklch(0.19 0.008 60);
+  --semantic-color-on-emphasis: oklch(0.19 0.008 60);
+  --semantic-color-border-subtle: oklch(0.30 0.010 60);
+  --semantic-color-border-default: oklch(0.37 0.011 60);
+  --semantic-color-border-control: oklch(0.58 0.012 65);
+  --semantic-color-border-strong: oklch(0.82 0.010 80);
+  --semantic-color-primary: oklch(0.74 0.13 45);
+  --semantic-color-primary-text: oklch(0.80 0.11 48);
+  --semantic-color-primary-strong: oklch(0.80 0.11 48);
+  --semantic-color-state-hover-primary: oklch(0.80 0.11 48);
+  --semantic-color-on-primary: oklch(0.19 0.008 60);
+  --semantic-color-text-on-primary: oklch(0.19 0.008 60);
+  --semantic-color-secondary: oklch(0.95 0.008 85);
+  --semantic-color-secondary-text: oklch(0.95 0.008 85);
+  --semantic-color-secondary-strong: oklch(0.95 0.008 85);
+  --semantic-color-state-hover-secondary: oklch(0.95 0.008 85);
+  --semantic-color-on-secondary: oklch(0.19 0.008 60);
+  --semantic-color-tertiary: oklch(0.82 0.010 80);
+  --semantic-color-tertiary-text: oklch(0.82 0.010 80);
+  --semantic-color-state-hover-tertiary: oklch(0.95 0.008 85);
+  --semantic-color-border-focus: oklch(0.74 0.13 45);
+  --semantic-focus-ring-color: oklch(0.74 0.13 45);
+  --semantic-color-state-focus: oklch(0.74 0.13 45);
+  --semantic-color-link-default: oklch(0.80 0.11 48);
+  --semantic-color-link-hover: oklch(0.95 0.008 85);
+  --semantic-color-link-visited: oklch(0.80 0.11 48);
+  --semantic-color-link-active: oklch(0.74 0.13 45);
+  --semantic-color-selection-bg: oklch(0.74 0.13 45);
+  --semantic-color-selection-text: oklch(0.19 0.008 60);
+  --semantic-color-code-inline-bg: oklch(0.27 0.010 60);
+  --semantic-color-code-inline-fg: oklch(0.95 0.008 85);
+  --semantic-color-code-inline-border: oklch(0.37 0.011 60);
+  --semantic-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.5);
+  --semantic-shadow-md: 0 6px 20px oklch(0 0 0 / 0.35);
+} }
+:root[data-theme="dark"] {
+  --semantic-color-bg-primary: oklch(0.19 0.008 60);
+  --semantic-color-bg-secondary: oklch(0.225 0.009 60);
+  --semantic-color-bg-tertiary: oklch(0.27 0.010 60);
+  --semantic-color-bg-inverse: oklch(0.95 0.008 85);
+  --semantic-color-bg-emphasis: oklch(0.95 0.008 85);
+  --semantic-color-text-primary: oklch(0.95 0.008 85);
+  --semantic-color-text-secondary: oklch(0.82 0.010 80);
+  --semantic-color-text-tertiary: oklch(0.70 0.012 75);
+  --semantic-color-text-disabled: oklch(0.48 0.010 65);
+  --semantic-color-text-inverse: oklch(0.19 0.008 60);
+  --semantic-color-on-emphasis: oklch(0.19 0.008 60);
+  --semantic-color-border-subtle: oklch(0.30 0.010 60);
+  --semantic-color-border-default: oklch(0.37 0.011 60);
+  --semantic-color-border-control: oklch(0.58 0.012 65);
+  --semantic-color-border-strong: oklch(0.82 0.010 80);
+  --semantic-color-primary: oklch(0.74 0.13 45);
+  --semantic-color-primary-text: oklch(0.80 0.11 48);
+  --semantic-color-primary-strong: oklch(0.80 0.11 48);
+  --semantic-color-state-hover-primary: oklch(0.80 0.11 48);
+  --semantic-color-on-primary: oklch(0.19 0.008 60);
+  --semantic-color-text-on-primary: oklch(0.19 0.008 60);
+  --semantic-color-secondary: oklch(0.95 0.008 85);
+  --semantic-color-secondary-text: oklch(0.95 0.008 85);
+  --semantic-color-secondary-strong: oklch(0.95 0.008 85);
+  --semantic-color-state-hover-secondary: oklch(0.95 0.008 85);
+  --semantic-color-on-secondary: oklch(0.19 0.008 60);
+  --semantic-color-tertiary: oklch(0.82 0.010 80);
+  --semantic-color-tertiary-text: oklch(0.82 0.010 80);
+  --semantic-color-state-hover-tertiary: oklch(0.95 0.008 85);
+  --semantic-color-border-focus: oklch(0.74 0.13 45);
+  --semantic-focus-ring-color: oklch(0.74 0.13 45);
+  --semantic-color-state-focus: oklch(0.74 0.13 45);
+  --semantic-color-link-default: oklch(0.80 0.11 48);
+  --semantic-color-link-hover: oklch(0.95 0.008 85);
+  --semantic-color-link-visited: oklch(0.80 0.11 48);
+  --semantic-color-link-active: oklch(0.74 0.13 45);
+  --semantic-color-selection-bg: oklch(0.74 0.13 45);
+  --semantic-color-selection-text: oklch(0.19 0.008 60);
+  --semantic-color-code-inline-bg: oklch(0.27 0.010 60);
+  --semantic-color-code-inline-fg: oklch(0.95 0.008 85);
+  --semantic-color-code-inline-border: oklch(0.37 0.011 60);
+  --semantic-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.5);
+  --semantic-shadow-md: 0 6px 20px oklch(0 0 0 / 0.35);
+}
+
+/* piezas de SYX que el tema dibuja cuadradas o en verde: aquí, dentro de las páginas del proyecto, siguen la identidad (tokens que ya existen) */
+.rostros-visor, .rostros-indice {
+  --component-pill-border-radius: var(--semantic-border-radius-full);
+  --component-switch-border-radius: var(--semantic-border-radius-full);
+  --component-switch-bg-on: var(--semantic-color-primary);
+  --component-switch-slider-shadow: var(--semantic-shadow-sm);
+  --component-card-border-color-hover: var(--semantic-color-border-control);
+}
+
+/* la página del visor: el marco es org-app-shell; aquí solo se le ajustan tokens que ya existen */
+.rostros-visor {
+  --component-app-shell-sidebar-width: var(--rostros-panel-ancho);
+  --component-app-shell-main-padding: 0;
+}
+
+@layer syx.app {
+  /* syx-reuse-file: el marco (org-app-shell) y las pilas (layout-stack, layout-cluster) son de SYX; aquí se coloca la escena 3D y el modo sin panel */
+  @media (max-width: 47.99em) {
+    .rostros-visor { grid-template-areas: "header" "main" "sidebar"; grid-template-rows: auto var(--rostros-escena-alto-movil) auto; }
+  }
+  .rostros-visor.is-sin-panel { grid-template-areas: "main"; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .rostros-visor.is-sin-panel .rostros-visor__cabecera,
+  .rostros-visor.is-sin-panel .rostros-visor__panel,
+  .rostros-visor.is-sin-panel .rostros-escena__datos { display: none; }
+
+  /* syx-reuse: mirado mol-card (__media es para una imagen que fluye) y org-app-shell__main (solo da el hueco) — hace falta un lienzo WebGL que llene el hueco y un rótulo encima */
+  .rostros-escena { position: relative; min-block-size: 0; overflow: hidden; background: var(--rostros-escena-fondo); }
+  .rostros-escena__lienzo { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; touch-action: none; }
+  .rostros-escena__datos {
+    position: absolute; inset-block-end: var(--rostros-datos-margen); inset-inline-start: var(--rostros-datos-margen);
+    max-inline-size: calc(100% - 2 * var(--rostros-datos-margen)); padding: var(--rostros-datos-relleno);
+    font-family: var(--rostros-cifras-familia); font-size: var(--rostros-datos-letra); font-variant-numeric: tabular-nums; color: var(--rostros-datos-color);
+    background: var(--rostros-datos-fondo); border: var(--semantic-border-width-thin) solid var(--rostros-datos-borde); border-radius: var(--rostros-datos-radio);
+  }
+
+  /* syx-reuse: mirado atom-btn (no tiene elementos: una sola línea de texto) y mol-card con mol-card__link (navega, no actúa) — hace falta un botón de dos líneas con estado pulsado */
+  .rostros-pruebas { display: grid; gap: var(--rostros-pruebas-hueco); }
+  .rostros-prueba {
+    display: grid; gap: 0; inline-size: 100%; padding: var(--rostros-prueba-relleno); text-align: start; font: inherit; cursor: pointer;
+    color: var(--rostros-prueba-color); background: var(--rostros-prueba-fondo);
+    border: var(--semantic-border-width-thin) solid var(--rostros-prueba-borde); border-radius: var(--rostros-prueba-radio);
+    transition: border-color var(--rostros-movimiento), background-color var(--rostros-movimiento), transform var(--rostros-movimiento);
+  }
+  @media (prefers-reduced-motion: reduce) { .rostros-prueba { transition: none; } }
+  .rostros-prueba:hover { border-color: var(--rostros-prueba-borde-encima); transform: translateY(var(--rostros-prueba-paso)); }
+  .rostros-prueba:active { transform: scale(var(--rostros-prueba-pulsada)); }
+  @media (prefers-reduced-motion: reduce) { .rostros-prueba:hover, .rostros-prueba:active { transform: none; } }
+  .rostros-prueba:focus-visible { outline: var(--semantic-focus-ring-width) var(--semantic-focus-ring-style) var(--semantic-focus-ring-color); outline-offset: var(--semantic-focus-ring-offset); }
+  .rostros-prueba[aria-pressed="true"] { background: var(--rostros-prueba-fondo-activa); border-color: var(--rostros-prueba-acento); box-shadow: inset var(--semantic-border-width-thick) 0 0 var(--rostros-prueba-acento); }
+  .rostros-prueba__nombre { font-weight: var(--semantic-font-weight-bold); }
+  .rostros-prueba__nota { font-size: var(--rostros-prueba-letra-nota); color: var(--rostros-prueba-nota); }
+
+  /* syx-reuse: mirado mol-form-field con atom-input (campo de texto de 48 px, sin tipo range) y atom-progress (no es un control) — hace falta un deslizador con etiqueta y valor en una fila */
+  .rostros-deslizador {
+    display: grid; grid-template-columns: var(--rostros-deslizador-etiqueta) minmax(0, 1fr) var(--rostros-deslizador-valor); align-items: center; gap: var(--rostros-deslizador-hueco);
+    font-size: var(--rostros-deslizador-letra); color: var(--rostros-deslizador-color);
+  }
+  .rostros-deslizador__control { inline-size: 100%; accent-color: var(--rostros-deslizador-acento); }
+  .rostros-deslizador__control:focus-visible { outline: var(--semantic-focus-ring-width) var(--semantic-focus-ring-style) var(--semantic-focus-ring-color); outline-offset: var(--semantic-focus-ring-offset); }
+  .rostros-deslizador__valor { text-align: end; font-family: var(--rostros-cifras-familia); font-size: var(--rostros-deslizador-letra-valor); font-variant-numeric: tabular-nums; color: var(--rostros-deslizador-valor-color); }
+
+  /* el índice de personajes: la rejilla es layout-grid y cada personaje, una mol-card */
+  .rostros-indice { padding-block: var(--rostros-indice-relleno); }
+  /* syx-reuse: mirado mol-card__media (deja la imagen a su alto natural) y atom-avatar (redondo, para una persona) — hace falta un marco de alto fijo que recorte la captura, con la inicial cuando aún no hay captura */
+  .rostros-ficha { display: grid; place-items: center; block-size: var(--rostros-ficha-alto); font-size: var(--rostros-ficha-letra); font-weight: var(--semantic-font-weight-bold); color: var(--rostros-ficha-color); background: var(--rostros-ficha-fondo); }
+  .rostros-ficha__imagen { display: block; inline-size: 100%; block-size: var(--rostros-ficha-alto); object-fit: cover; transition: transform var(--rostros-movimiento); }
+  .mol-card:hover .rostros-ficha__imagen { transform: scale(var(--rostros-ficha-zoom)); }
+  @media (prefers-reduced-motion: reduce) { .rostros-ficha__imagen { transition: none; } .mol-card:hover .rostros-ficha__imagen { transform: none; } }
+}

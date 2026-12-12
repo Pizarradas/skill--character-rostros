@@ -1,14 +1,21 @@
 {
   "name": "character-rostros-visor",
   "private": true,
-  "description": "Visor three.js de las cabezas de BASE-ESTILIZADA. Solo hace falta para recompilar visor.min.js tras cambiar main.js.",
+  "description": "Visor three.js de las cabezas de BASE-ESTILIZADA y sus páginas, sobre SYX. Solo hace falta para recompilar visor.min.js y syx.min.css.",
   "scripts": {
-    "build": "esbuild main.js --bundle --minify --format=iife --outfile=visor.min.js"
+    "build": "node compilar.mjs",
+    "scan": "syx-scan plantilla.html plantilla_indice.html rostros.css main.js --fallar-si-media"
+  },
+  "syx": {
+    "theme": "syx-sketch"
   },
   "dependencies": {
+    "syx-design-system": "5.1.0",
     "three": "0.186.1"
   },
   "devDependencies": {
+    "@fontsource/bricolage-grotesque": "^5.3.2",
+    "@fontsource/instrument-sans": "^5.3.1",
     "esbuild": "^0.28.2"
   }
 }

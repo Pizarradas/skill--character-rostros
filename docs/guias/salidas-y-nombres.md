@@ -11,7 +11,8 @@ _salidas/                                      todo lo generado (local, regenera
   bases/<BASE>/                                vistas y láminas de una base
   tipos/                                       catálogo de tipos
   personajes/<personaje>/                      .blend, etapas y vistas del personaje
-  web/<personaje>/                             página three.js y GLB
+  web/<personaje>/                             página three.js, GLB y captura de frente
+  web/PERSONAJES.html                          índice de las páginas three.js
   pruebas/<AAAA-MM-DD>_<tema>/                 pruebas con fecha
   tmp/                                         intermedios; se puede vaciar siempre
 _base/      paquete de Blender Studio (se descarga)
@@ -55,6 +56,7 @@ R.tipos('TIPOS-MAESTRA', None, 'blend')         # _salidas/tipos/TIPOS-MAESTRA.b
 R.personaje('chica_gato', None, 'blend')        # _salidas/personajes/chica_gato/chica_gato.blend
 R.personaje('chica_gato', 'esculpida-lamina')   # .../chica_gato__esculpida-lamina.png
 R.web('priya')                                  # _salidas/web/priya/priya.html
+R.web_indice()                                  # _salidas/web/PERSONAJES.html
 R.prueba('12-principios')                       # _salidas/pruebas/<hoy>_12-principios/   (carpeta)
 R.tmp('algo.png')                               # _salidas/tmp/algo.png
 R.slug('Chica Gato')                            # 'chica_gato'
@@ -85,7 +87,7 @@ Claves de forma en `minusculas_con_guion_bajo`; por zona `Z_<zona>_<volumen|tama
 1. `git status` no debe enseñar nada dentro de carpetas `_*/`, ni `*.blend1`, ni `__pycache__`.
 2. En la raíz, solo `BASE-MAESTRA.blend` y `BASE-ESTILIZADA.blend` como `.blend`.
 3. Si cambió `scripts/estilizado.py` o `scripts/base_estilizada.py`: la base está regenerada (el texto `EST_reajustar.py` de dentro coincide con el `.py`) y tiene 194 vértices.
-4. Si cambió `scripts/web/main.js`: `visor.min.js` está recompilado.
+4. Si cambió `scripts/web/main.js`: `visor.min.js` está recompilado. Si cambió el HTML o el CSS de las páginas: `npm run scan` en `scripts/web` sin hallazgos altos ni medios.
 5. Las imágenes del README viven en `docs/img/` (copias reducidas en JPG); no se enlaza a `_salidas/`.
 6. Nada de `_ref/` en carpetas versionadas: son imágenes de otros autores.
 

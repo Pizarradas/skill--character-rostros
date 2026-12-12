@@ -5,6 +5,7 @@
 #   <raíz>/_salidas/tipos/                                 catálogo de tipos de rostro
 #   <raíz>/_salidas/personajes/<personaje>/                .blend, etapas y vistas de cada personaje
 #   <raíz>/_salidas/web/<personaje>/                       página three.js y GLB
+#   <raíz>/_salidas/web/PERSONAJES.html                    índice de las páginas three.js
 #   <raíz>/_salidas/pruebas/<AAAA-MM-DD>_<tema>/           pruebas con fecha
 #   <raíz>/_salidas/tmp/                                   intermedios (se pueden borrar siempre)
 #
@@ -57,6 +58,10 @@ def personaje(nombre_personaje, contenido=None, ext='png'):
 
 def web(nombre_personaje, contenido=None, ext='html'):
     return os.path.join(carpeta(SALIDAS, 'web', nombre_personaje), nombre(nombre_personaje, contenido, ext))
+
+def web_indice():
+    """_salidas/web/PERSONAJES.html: el índice de las páginas three.js."""
+    return os.path.join(carpeta(SALIDAS, 'web'), nombre('PERSONAJES', None, 'html'))
 
 def prueba(tema, fecha=None):
     """Carpeta de una prueba: _salidas/pruebas/<AAAA-MM-DD>_<tema>/ (tema en minúsculas-con-guiones)."""

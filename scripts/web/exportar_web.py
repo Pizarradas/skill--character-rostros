@@ -2,14 +2,15 @@
 # en una página suelta que se abre con doble clic.
 # Uso (desde la raíz del proyecto):  blender -b <archivo.blend> -P scripts/web/exportar_web.py -- <objeto> [título] [nombre_de_salida]
 #   blender -b BASE-ESTILIZADA.blend -P scripts/web/exportar_web.py -- REP_Priya Priya priya
-#   ->  _salidas/web/priya/priya.html y priya.glb
+#   ->  _salidas/web/priya/priya.html y priya.glb, y rehace el índice _salidas/web/PERSONAJES.html
+# La página (plantilla.html) va sobre SYX: la monta pagina.py, que también sirve suelto para rehacerla sin exportar de nuevo.
 # No guarda el .blend: lo que hornea se queda en memoria. El visor (visor.min.js) ya viene compilado; solo hay que recompilarlo
-# si se cambia main.js:  cd scripts/web && npm install && npm run build
+# si se cambia main.js o la versión de SYX:  cd scripts/web && npm install && npm run build
 #
 # El exportador glTF no aplica modificadores en mallas con claves: por eso aquí se evalúa cada malla y se hornea cada clave animable a 1.
-import bpy, os, sys, base64
-AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(AQUI))
-import rutas as R
+import bpy, os, sys
+AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(AQUI)); sys.path.insert(0, AQUI)
+import rutas as R, pagina
 
 arg = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 if not arg: raise SystemExit('Falta el objeto: blender -b <archivo.blend> -P scripts/web/exportar_web.py -- <objeto> [título] [nombre_de_salida]')
@@ -46,8 +47,5 @@ bpy.context.view_layer.objects.active = raiz
 glb = R.web(SALIDA, None, 'glb')
 bpy.ops.export_scene.gltf(filepath=glb, export_format='GLB', use_selection=True, export_apply=False, export_morph=True, export_morph_normal=True, export_animations=False, export_yup=True, export_cameras=False, export_lights=False)
 
-h = open(os.path.join(AQUI, 'plantilla.html'), encoding='utf-8').read(); js = open(os.path.join(AQUI, 'visor.min.js'), encoding='utf-8').read().replace('</script', '<\\/script')
-for marca, valor in (('__TITULO__', TITULO), ('__OBJETO__', N), ('__GLB__', base64.b64encode(open(glb, 'rb').read()).decode()), ('__JS__', js)):
-    assert marca in h, marca; h = h.replace(marca, valor)
-html = R.web(SALIDA, None, 'html'); open(html, 'w', encoding='utf-8').write(h)
+html = pagina.montar(SALIDA, TITULO, N, tot); pagina.capturar(SALIDA); pagina.indice()
 print('OK WEB', N, tot, 'caras', os.path.getsize(glb), 'bytes de GLB ->', html)

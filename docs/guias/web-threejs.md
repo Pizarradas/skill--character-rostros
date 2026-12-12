@@ -13,17 +13,27 @@ blender -b BASE-ESTILIZADA.blend -P scripts/web/exportar_web.py -- REP_Priya Pri
 blender -b _salidas/personajes/variante_referencia/variante_referencia.blend -P scripts/web/exportar_web.py -- VAR_Referencia "Variante de referencia" variante_referencia
 ```
 
-→ `_salidas/web/<nombre>/<nombre>.html` (se abre con doble clic, 7–13 MB) y `<nombre>.glb`. `<objeto>` es una cabeza con `est_base` y montaje; si no existe, el guion lista las que hay. No guarda el `.blend`. No hace falta Node.
+→ `_salidas/web/<nombre>/<nombre>.html` (se abre con doble clic, 7–13 MB), `<nombre>.glb`, la captura `<nombre>__web-frente.png` y el índice `_salidas/web/PERSONAJES.html`, con una ficha por personaje. `<objeto>` es una cabeza con `est_base` y montaje; si no existe, el guion lista las que hay. No guarda el `.blend`. No hace falta Node.
 
 ## Cómo funciona
 
 - El exportador glTF **no aplica modificadores en mallas con claves de forma**. Por eso `exportar_web.py` evalúa cada malla y hornea cada clave animable a 1 sobre la malla evaluada. De la cabeza solo viajan `mandibula_abre` y `mandibula_sorpresa`; su forma va horneada.
-- `plantilla.html` tiene las marcas `__TITULO__`, `__OBJETO__`, `__GLB__` (base64) y `__JS__`.
+- `pagina.py` monta las páginas y no necesita Blender ni Node. Rellena `plantilla.html` (marcas `__TITULO__`, `__OBJETO__`, `__CARAS__`, `__GLB__` en base64, `__JS__`, `__SYX__` y `__CSS__`) y `plantilla_indice.html`. Suelto rehace las páginas desde los GLB que ya existen, sin exportar de nuevo: `python scripts/web/pagina.py [personaje] [--capturas]`.
 - `main.js` es el visor: carga el GLB, reproduce los drivers de Blender en JavaScript y trae las pruebas de animación (bote, sobresalto, giro, cabeceo, habla). Lee el nombre de la cabeza de `window.PERSONAJE`.
-- `visor.min.js` es `main.js` compilado con three.js dentro. **Está en el repositorio**: tras cambiar `main.js` hay que recompilar y subir los dos.
+- `visor.min.js` es `main.js` compilado con three.js dentro; `syx.min.css` es el tema de SYX y `fuentes.min.css`, las fuentes de la identidad incrustadas. **Los tres están en el repositorio**: tras cambiar `main.js`, la versión de SYX o las fuentes hay que recompilar y subirlos.
   ```
   cd scripts/web && npm install && npm run build
   ```
+
+## Diseño: SYX y la identidad «Arcilla»
+
+Las páginas usan el sistema de diseño [SYX](https://pizarradas.github.io/syx/docs.html) (`syx-design-system`, tema `syx-sketch`). Antes de tocar el HTML o el CSS, lee `scripts/web/node_modules/syx-design-system/CONSUMING.md`: es el contrato de quien consume SYX.
+
+- **El HTML solo usa clases de SYX que existen** (`org-app-shell`, `atom-btn`, `atom-switch`, `atom-title`, `atom-pill`, `mol-card`, `layout-stack`, `layout-grid`…). Un nombre que no está en el vocabulario no pinta nada y el navegador no avisa. Para consultar una pieza: `node -e "console.log(require('syx-design-system').getComponent({ name: 'btn' }))"` desde `scripts/web`.
+- **Lo que SYX no trae va en `rostros.css`** con el prefijo `rostros-` y dentro de `@layer syx.app`: la escena (`rostros-escena`), el botón de prueba (`rostros-prueba`), el deslizador (`rostros-deslizador`) y el marco de la ficha (`rostros-ficha`). Cada pieza nueva lleva encima su línea `/* syx-reuse: … */` con lo que se miró en SYX antes de crearla. Nunca se redefine una clase de SYX.
+- **La identidad es solo tokens.** «Arcilla» (papel cálido, tinta casi negra, un acento de barro cocido, Bricolage Grotesque + Instrument Sans + DM Mono, radio suave) son tokens `--semantic-*` de SYX sobrescritos al principio de `rostros.css`, en claro y en oscuro. Cambiar la identidad es cambiar ese bloque, no el HTML. Criterios de [taste-skill](https://www.tasteskill.dev/): interfaz 90–95 % neutra, un solo acento, sin violeta, pesos 400 y 500, nada por debajo de 13 px.
+- **Los colores de la escena salen de los tokens.** `main.js` pide `--rostros-escena-fondo` y `--rostros-escena-suelo` con `resolveColor` de SYX (three.js no entiende `oklch()`) y los vuelve a pedir al cambiar de modo.
+- **Comprobar:** `cd scripts/web && npm run scan` no debe dar hallazgos altos ni medios. El único bajo admitido es `position` en crudo en el lienzo (CSS sin Sass, no hay mixins).
 
 ## Reglas que el visor añade a lo exportado
 
@@ -46,7 +56,7 @@ Quien lleve la cabeza a otro motor tiene que reproducirlas, porque no están en 
 
 La página admite parámetros tras `#`:
 
-- `seq=<bote|sobresalto|giro|cabeceo|habla|todo>&t=<segundos>` congela un instante; `cam=tres|frente|perfil|atras|abajo`; `ui=0` quita el panel.
+- `seq=<bote|sobresalto|giro|cabeceo|habla|todo>&t=<segundos>` congela un instante; `cam=tres|frente|perfil|atras|abajo`; `ui=0` quita el panel y la cabecera; `tema=claro|oscuro` fija el modo (sin él, el del sistema).
 - Primer plano de una pose: `t=0&ui=0&pose=<json>&ojo=x,y,z&mira=x,y,z&fov=n`.
 - `prueba=1` ejecuta las sondas.
 

@@ -47,6 +47,7 @@ rotas = [m for m in re.findall(r'\]\((docs/[^)]+)\)', leeme) if not os.path.exis
 comprobar(not rotas, 'las imágenes del README existen' + ('' if not rotas else ' (faltan: %s)' % ', '.join(rotas)))
 w = os.path.join(R.RAIZ, 'scripts', 'web')
 comprobar(os.path.exists(os.path.join(w, 'visor.min.js')), 'existe scripts/web/visor.min.js')
+for f in ('syx.min.css', 'fuentes.min.css', 'rostros.css', 'plantilla.html', 'plantilla_indice.html'): comprobar(os.path.exists(os.path.join(w, f)), 'existe scripts/web/' + f)
 if os.path.getmtime(os.path.join(w, 'main.js')) > os.path.getmtime(os.path.join(w, 'visor.min.js')) + 2:
     avisos.append('scripts/web/main.js es más reciente que visor.min.js: si lo has cambiado, recompila (cd scripts/web && npm install && npm run build)')
 
