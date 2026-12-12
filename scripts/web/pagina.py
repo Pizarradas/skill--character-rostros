@@ -70,8 +70,8 @@ def indice():
       <div class="mol-card__media">%s</div>
       <h2 class="mol-card__title"><a class="mol-card__link" href="%s/%s.html">%s</a></h2>
       <div class="mol-card__body"><p>Objeto <code>%s</code> de BASE-ESTILIZADA, con sus expresiones y pruebas de animación.</p></div>
-      <footer class="mol-card__footer"><div class="mol-label-group">%s</div></footer>
-    </article>''' % (media, s, s, t, html.escape(d['objeto']), ''.join(pildoras)))
+      <footer class="mol-card__footer"><div class="layout-cluster layout-cluster--between"><div class="mol-label-group">%s</div><a class="atom-btn atom-btn--secondary atom-btn--size-sm" href="%s/%s.glb" download aria-label="Descargar el GLB de %s">Descargar GLB</a></div></footer>
+    </article>''' % (media, s, s, t, html.escape(d['objeto']), ''.join(pildoras), s, s, t))
     if not fichas:
         fichas = ['''    <div class="mol-empty-state mol-empty-state--bordered layout-grid__col-xs-12">
       <h2 class="mol-empty-state__title">Todavía no hay ningún personaje exportado</h2>

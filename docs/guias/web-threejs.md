@@ -68,6 +68,22 @@ chrome --headless=new --window-size=1100,700 --virtual-time-budget=6000 --screen
 
 En WSL el Chromium propio no arranca: usa el `chrome.exe` de Windows. En un bucle `while read`, añade `</dev/null` a la llamada o el bucle se corta tras la primera. Las capturas de comprobación van a `_salidas/web/<nombre>/<nombre>__<contenido>.png` o a una carpeta de `_salidas/pruebas/`.
 
+## Publicar en GitHub Pages
+
+```
+python scripts/web/publicar.py            # prepara la rama gh-pages en local y enseña qué lleva; no sube nada
+python scripts/web/publicar.py --subir    # la sube: esto es lo que publica la web
+```
+
+→ `https://pizarradas.github.io/skill--character-rostros/` (el índice; cada personaje en `<nombre>/<nombre>.html`).
+
+- La web vive en la rama **`gh-pages`**, que no comparte historia con `main` y tiene siempre un solo commit: cada publicación la sustituye entera con un push forzado de esa rama y de ninguna otra. Así las páginas (10–60 MB cada una) no engordan la historia de `main` y `_salidas/` sigue sin subirse.
+- El guion no cambia de rama ni toca la carpeta de trabajo. No hagas `git checkout gh-pages` ni commits a mano en ella: se pisan en la siguiente publicación.
+- Van el índice (también como `index.html`) y, de cada personaje, la página, la captura y el GLB, más un `README.md`: quien descarga la rama se lleva los personajes. Cada ficha del índice tiene su botón «Descargar GLB».
+- **Publicar es subir a un repositorio público: solo con `--subir` y solo cuando el usuario lo pida**, igual que cualquier push. Antes, comprueba que ningún personaje publicado sale de material de `_ref/` que no se pueda enseñar.
+- GitHub avisa con archivos de más de 50 MB y rechaza los de 100 MB o más; el guion deja fuera los segundos y lo dice.
+- Una sola vez, en GitHub: *Settings → Pages → Build and deployment → Deploy from a branch → `gh-pages` / `(root)`*.
+
 ## Límites conocidos
 
 - 60 000–170 000 triángulos y 19–20 llamadas de dibujo por cabeza: es una prueba, no un modelo optimizado para producción.
