@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.blend binary
+*.png binary
+*.jpg binary
+*.glb binary
+*.kra binary
+scripts/web/visor.min.js -diff linguist-generated

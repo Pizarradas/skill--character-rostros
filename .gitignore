@@ -1,0 +1,26 @@
+# Regla del proyecto: toda carpeta que empieza por «_» es local y no se sube.
+#   _salidas/  lo que generan los guiones (se regenera)
+#   _base/     paquete Human Base Meshes de Blender Studio (se descarga, ver README)
+#   _ref/      referencias de terceros (no son nuestras: no se publican)
+#   _sketch/   bocetos de trabajo
+#   _archivo/  material apartado
+/_*/
+
+# Blender
+*.blend1
+*.blend2
+*.blend@
+*.crash.txt
+
+# Python y Node
+__pycache__/
+*.pyc
+node_modules/
+scripts/web/package-lock.json
+
+# Sistema y nube
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+.tmp.drive*
