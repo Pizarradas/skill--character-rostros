@@ -1,19 +1,21 @@
 # Pruebas de animación
 
-> **Cuándo usar esta guía:** probar y medir la animación de las cabezas de BASE-ESTILIZADA con los 12 principios de la animación como criterio, usando sondas de geometría (piezas que atraviesan la piel, iris contra párpado, boca contra mentón, silueta) y hojas de fotogramas. Úsala antes y después de cambiar expresiones, gestos, párpados, boca, mandíbula, cuello, pelo o montaje.
+> **Cuándo usar esta guía:** probar y medir la animación de las cabezas de BASE-ESTILIZADA-REFINADA con los 12 principios de la animación como criterio, usando sondas de geometría (piezas que atraviesan la piel, iris contra párpado, boca contra mentón, silueta) y hojas de fotogramas. Úsala antes y después de cambiar expresiones, gestos, párpados, boca, mandíbula, cuello, pelo o montaje.
 
 El usuario juzga la animación con **los 12 principios** (estirar y encoger, anticipación, puesta en escena, acción directa y pose a pose, acción continuada y solapada, aceleración y frenado, arcos, acción secundaria, tiempos, exageración, dibujo sólido, atractivo). Una prueba vale si mide algo y enseña fotogramas; «se ve bien» no es un resultado.
 
 ## Guiones
 
 ```
-blender -b BASE-ESTILIZADA.blend -P scripts/pruebas/prueba_12_principios.py
-blender -b BASE-ESTILIZADA.blend -P scripts/pruebas/mejora_comprobacion.py
+blender -b BASE-ESTILIZADA-REFINADA.blend -P scripts/pruebas/prueba_refinada.py
+blender -b BASE-ESTILIZADA-REFINADA.blend -P scripts/pruebas/mejora_comprobacion.py
 ```
 
 | Guion | Qué hace | Salida en `_salidas/pruebas/<fecha>_<tema>/` |
 |---|---|---|
-| `prueba_12_principios.py` | Sondas en cada pose (expresiones 1 y 2, gestos y combinaciones) y una animación de 150 fotogramas sobre una cabeza del reparto | `principios.jpg`, `detalles.jpg`, `PRUEBA-12-PRINCIPIOS.blend` |
+| `prueba_refinada.py` (`-- sin-video` omite el vídeo) | Cuatro variantes nuevas hechas solo con deslizadores, sondas con la capa de refinado apagada y encendida, y los 12 principios animados sobre una variante con los controles de la base | `variantes.png`, `expresiones.png`, `principios.png` (una fila por principio), `principios.mp4`, `PRUEBA-REFINADA.blend`; medidas con el prefijo `REF` |
+| `prueba_parches.py` | El mapa anatómico de parches sin pelo desde tres vistas y cada deslizador `P_<parche>_volumen` en su mínimo y su máximo | `mapa.png`, `deslizadores.png`; medidas con el prefijo `PAR` |
+| `prueba_pestanas.py` | Pestañas masculinas, neutras y femeninas, arriba y abajo, con el ojo abierto, entornado, cerrado, sonriendo y de perfil; comprueba que el número de vértices no cambia con la pose | `pestanas.png` |
 | `mejora_comprobacion.py` | Mandíbula, cuello con punto de giro y pelo sobre varias cabezas | `mandibula_<cabeza>.jpg`, `cuello_<cabeza>.jpg`, `pelo_<cabeza>.jpg`, `cuero.jpg` |
 
 No guardan la base. Los renders intermedios van a `_salidas/tmp/`. Con `-- <carpeta>` se elige otra carpeta de salida. Las medidas salen por consola: guárdalas en un `.txt` junto a las hojas si hay que comparar después.

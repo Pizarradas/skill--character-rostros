@@ -1,6 +1,6 @@
 # Página three.js de una cabeza estilizada
 
-> **Cuándo usar esta guía:** exportar una cabeza de BASE-ESTILIZADA a una página three.js suelta (GLB y visor dentro de un HTML) con sus expresiones, gestos y pruebas de animación; cambiar el visor; capturar la página sin ventana para comprobarla. Úsala cuando el usuario pida ver un personaje en el navegador, en web o en three.js, o llevarlo a otro motor.
+> **Cuándo usar esta guía:** exportar una cabeza de BASE-ESTILIZADA-REFINADA a una página three.js suelta (GLB y visor dentro de un HTML) con sus expresiones, gestos y pruebas de animación; cambiar el visor; capturar la página sin ventana para comprobarla. Úsala cuando el usuario pida ver un personaje en el navegador, en web o en three.js, o llevarlo a otro motor.
 
 ## Generar
 
@@ -9,7 +9,7 @@ blender -b <archivo.blend> -P scripts/web/exportar_web.py -- <objeto> [título] 
 ```
 
 ```
-blender -b BASE-ESTILIZADA.blend -P scripts/web/exportar_web.py -- REP_Priya Priya
+blender -b BASE-ESTILIZADA-REFINADA.blend -P scripts/web/exportar_web.py -- REP_Priya Priya
 blender -b _salidas/personajes/variante_referencia/variante_referencia.blend -P scripts/web/exportar_web.py -- VAR_Referencia "Variante de referencia" variante_referencia
 ```
 
@@ -17,7 +17,7 @@ blender -b _salidas/personajes/variante_referencia/variante_referencia.blend -P 
 
 ## Cómo funciona
 
-- El exportador glTF **no aplica modificadores en mallas con claves de forma**. Por eso `exportar_web.py` evalúa cada malla y hornea cada clave animable a 1 sobre la malla evaluada. De la cabeza solo viajan `mandibula_abre` y `mandibula_sorpresa`; su forma va horneada.
+- El exportador glTF **no aplica modificadores en mallas con claves de forma**. Por eso `exportar_web.py` evalúa cada malla y hornea cada clave animable a 1 sobre la malla evaluada. De la cabeza solo viajan `mandibula_abre`, `mandibula_sorpresa` y las claves de piel (`piel_*`); su forma va horneada.
 - `pagina.py` monta las páginas y no necesita Blender ni Node. Rellena `plantilla.html` (marcas `__TITULO__`, `__OBJETO__`, `__CARAS__`, `__GLB__` en base64, `__JS__`, `__SYX__` y `__CSS__`) y `plantilla_indice.html`. Suelto rehace las páginas desde los GLB que ya existen, sin exportar de nuevo: `python scripts/web/pagina.py [personaje] [--capturas]`.
 - `main.js` es el visor: carga el GLB, reproduce los drivers de Blender en JavaScript y trae las pruebas de animación (bote, sobresalto, giro, cabeceo, habla). Lee el nombre de la cabeza de `window.PERSONAJE`.
 - `visor.min.js` es `main.js` compilado con three.js dentro; `syx.min.css` es el tema de SYX y `fuentes.min.css`, las fuentes de la identidad incrustadas. **Los tres están en el repositorio**: tras cambiar `main.js`, la versión de SYX o las fuentes hay que recompilar y subirlos.
@@ -40,6 +40,7 @@ Las páginas usan el sistema de diseño [SYX](https://pizarradas.github.io/syx/d
 Quien lleve la cabeza a otro motor tiene que reproducirlas, porque no están en el GLB:
 
 - Parpadeo en tres tramos (claves `parpadeo_a_`, `parpadeo_b_`, `parpadeo_`).
+- Piel animable: las claves `piel_*` de la cabeza y de las piezas apoyadas en ella siguen a los controles como en la tabla `PIEL` de `refinado.py` (`piel_alegre`, `piel_enfado`, `piel_sorpresa` y `piel_triste` valen 0,6 con el control a 1 y 1 con el control a 2; `piel_mofletes` sigue al control «Mofletes»; las de guiño, ladeo y ceja, a los suyos). Sin ellas la cara se mueve pero la piel no.
 - Expresiones de 0 a 2 con pose exagerada aparte (`<nombre>_max`).
 - Gravedad del pelo: se suma a `pelo_x` / `pelo_y` según la inclinación de la cabeza.
 - «Estirar cabeza» escala `_giro`, no la raíz (en la raíz, con la cabeza girada, da cizalla).

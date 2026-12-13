@@ -1,9 +1,9 @@
-# BASE-ESTILIZADA: base para personajes estilizados construida por planos.
+# PRIMERA CAPA DE BASE-ESTILIZADA-REFINADA: la base para personajes estilizados construida por planos (jaula, ejemplos, reparto y peinados).
 # La jaula de la cabeza se dibuja aquí desde cero: sus aristas siguen las fronteras de las masas de la referencia
 # (antifaz, cuencas, cuña de la nariz, mandíbula, hocico, frente, cráneo); orejas, cuello, pelo, ojos, cejas y boca son piezas (estilizado.py).
 # Los deslizadores de proporción son los mismos campos de BASE-MAESTRA (base_maestra.MORFOS), más tres por masa.
-# Uso (desde la raíz del proyecto):  blender -b --factory-startup -P scripts/base_estilizada.py
-# Escribe BASE-ESTILIZADA.blend y sus vistas en _salidas/bases/BASE-ESTILIZADA/; no toca ningún otro archivo.
+# No se ejecuta suelto: la base se genera con base_refinada.py, que carga este guion, le instala la capa de refinado (refinado.py) y llama a main().
+# Uso (desde la raíz del proyecto):  blender -b --factory-startup -P scripts/base_refinada.py
 import bpy, bmesh, os, sys, math
 import numpy as np
 from mathutils import Vector, Euler
@@ -95,6 +95,7 @@ def deslizadores(ob, masas):
     for i, (nombre, _c) in enumerate(E['MASAS'], 1):
         if nombre == 'Oreja': continue
         w = np.zeros(len(co)); np.add.at(w, [v for p in me.polygons if masas[p.index] == i for v in p.vertices], 1); w /= np.maximum(val, 1); W = w[:, None]
+        if not w.any(): continue            # masa sin caras en la jaula (las que solo existen como parche): no tiene deslizadores de masa
         if nombre in ('Nariz', 'Hocico', 'Frente', 'Craneo', 'Menton'):
             c = (co * W).sum(0) / w.sum(); c[0] = 0; tam = W * (co - c) * .25
         else:
@@ -234,8 +235,8 @@ def main():
     ej.hide_render = False; col.hide_render = False
     D.orphans_purge(do_recursive=True)
     bpy.ops.wm.save_as_mainfile(filepath=PR.R.base_blend(PR.R.BASE_ESTILIZADA))
-    print('OK BASE-ESTILIZADA', len(me.vertices), 'vertices', len(me.polygons), 'caras', sum(1 for p in me.polygons if len(p.vertices) == 4), 'quads', 'aristas abiertas', libres,
+    print('OK jaula', len(me.vertices), 'vertices', len(me.polygons), 'caras', sum(1 for p in me.polygons if len(p.vertices) == 4), 'quads', 'aristas abiertas', libres,
           len(head.data.shape_keys.key_blocks), 'claves', len(D.objects), 'objetos')
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__': raise SystemExit('Este guion es la primera capa de la base y no se ejecuta suelto: blender -b --factory-startup -P scripts/base_refinada.py')

@@ -1,23 +1,27 @@
-# BASE-ESTILIZADA
+# BASE-ESTILIZADA-REFINADA
 
-> **Cuándo usar esta guía:** trabajar con BASE-ESTILIZADA.blend, la base de personajes estilizados o cartoon (cabeza lisa de 194 vértices más piezas regenerables, expresiones animables, peinados y montaje). Úsala para regenerarla, cambiar piezas (ojos, párpados, cejas, boca, nariz, orejas, pelo, cuello), añadir propiedades est_*, gestos expr_*, peinados o deslizadores de forma, y para diagnosticar piezas que flotan, atraviesan o salen dentadas.
+> **Cuándo usar esta guía:** trabajar con BASE-ESTILIZADA-REFINADA.blend, la base de personajes estilizados o cartoon (cabeza lisa de 770 vértices más piezas regenerables, expresiones y piel animables, mapa anatómico de parches, peinados y montaje). Úsala para regenerarla, cambiar piezas (ojos, párpados, cejas, boca, nariz, orejas, pelo, cuello), añadir propiedades est_*, gestos expr_*, peinados o deslizadores de forma, y para diagnosticar piezas que flotan, atraviesan o salen dentadas.
 
-## Dos archivos, un guion
+## Cuatro archivos, un guion embebido
 
-- `scripts/base_estilizada.py` — **generador**. Dibuja la jaula de la cabeza (`jaula()`, tablas `ANILLOS` y `CONTORNO`, calcada sobre la referencia del usuario), crea los deslizadores, y construye `EST_cabeza`, los ejemplos (`EJEMPLOS`), el reparto (`REPARTO`) y el catálogo de peinados. Guarda el `.blend` y sus vistas.
-- `scripts/estilizado.py` — **piezas y comportamiento**: `construir(o)`, `montar(o)`, tablas `PROPS`, `EXPR`, `EXAG`, `GESTOS`, `FORMAS`, `PIEZAS`, `NARIZ`, `PEINADOS`. El generador lo lee y además lo mete en el `.blend` como texto **`EST_reajustar.py`**: es lo que el usuario ejecuta dentro de Blender.
+BASE-ESTILIZADA-REFINADA.blend es **la única base estilizada y la referencia** para todo personaje estilizado. La antigua `BASE-ESTILIZADA.blend` (jaula de 194 vértices, sin capa de refinado) se retiró el 2026-12-13: no la recrees.
 
-Edita siempre `scripts/estilizado.py` y regenera. Nunca edites el texto embebido: se pierde.
+- `scripts/base_refinada.py` — **generador**. Es lo único que se ejecuta: carga `base_estilizada.py`, instala encima `refinado.py` y guarda el `.blend` y sus vistas.
+- `scripts/base_estilizada.py` — **primera capa del generador** (no se ejecuta suelto). Dibuja la jaula de la cabeza (`jaula()`, tablas `ANILLOS` y `CONTORNO`, calcada sobre la referencia del usuario), crea los deslizadores, y construye `EST_cabeza`, los ejemplos (`EJEMPLOS`), el reparto (`REPARTO`) y el catálogo de peinados.
+- `scripts/estilizado.py` — **piezas y comportamiento**: `construir(o)`, `montar(o)`, tablas `PROPS`, `EXPR`, `EXAG`, `GESTOS`, `FORMAS`, `PIEZAS`, `NARIZ`, `PEINADOS`.
+- `scripts/refinado.py` — **capa de refinado**: se ejecuta después de `estilizado.py` en el mismo espacio de nombres y redefine lo que refina (ver [Capa de refinado](#capa-de-refinado)).
+
+El generador mete `estilizado.py` seguido de `refinado.py` en el `.blend` como texto **`EST_reajustar.py`**: es lo que el usuario ejecuta dentro de Blender. Edita siempre los `.py` y regenera. Nunca edites el texto embebido: se pierde.
 
 ## Regenerar
 
 ```
-blender -b --factory-startup -P scripts/base_estilizada.py
+blender -b --factory-startup -P scripts/base_refinada.py
 ```
 
-Tarda unos 12 s. Debe terminar con `OK BASE-ESTILIZADA 194 vertices 192 caras 192 quads aristas abiertas 0 65 claves 342 objetos`. Escribe `BASE-ESTILIZADA.blend` y 14 vistas en `_salidas/bases/BASE-ESTILIZADA/` (`__frente`, `__tres-cuartos`, `__perfil`, `__sin-pelo`, `__ojos`, `__boca`, `__detalle`, `__fila`, `__peinados-*`, `__reparto-*`). Mira `__ojos`, `__boca`, `__detalle` y un perfil antes de dar un cambio por bueno.
+Debe terminar con `OK jaula 770 vertices 768 caras 768 quads aristas abiertas 0 113 claves 362 objetos` y `OK BASE-ESTILIZADA-REFINADA 770 vertices 113 claves (11 de piel) 27 cabezas con estirar 362 objetos`. Escribe `BASE-ESTILIZADA-REFINADA.blend` y 14 vistas en `_salidas/bases/BASE-ESTILIZADA-REFINADA/` (`__frente`, `__tres-cuartos`, `__perfil`, `__sin-pelo`, `__ojos`, `__boca`, `__detalle`, `__fila`, `__peinados-*`, `__reparto-*`). Mira `__ojos`, `__boca`, `__detalle` y un perfil antes de dar un cambio por bueno. Con `-- ensayo` al final no toca la base: escribe `_salidas/tmp/ENSAYO-REFINADA.blend` y sus vistas.
 
-**Antes de regenerar, pregunta si el usuario tiene el archivo abierto.** Si después guarda su sesión (Ctrl+S), la versión antigua pisa la nueva: una cabeza de 178 vértices en vez de 194 es la señal. Si cambia la jaula, una sesión abierta no se puede actualizar en el sitio: tiene que recargar desde disco (Archivo → Revertir) y eso lo hace él.
+**Antes de regenerar, pregunta si el usuario tiene el archivo abierto.** Si después guarda su sesión (Ctrl+S), la versión antigua pisa la nueva: una cabeza con otro número de vértices que 770 es la señal. Si cambia la jaula, una sesión abierta no se puede actualizar en el sitio: tiene que recargar desde disco (Archivo → Revertir) y eso lo hace él.
 
 ## Qué hay dentro
 
@@ -110,6 +114,98 @@ E['construir'](o); E['montar'](o)
 - Todas las narices parten del mismo prisma; `nariz_larga` muy negativa no baja de un palo estrecho.
 - El afro es un casco liso (no hay textura de rizo); bigote y perilla son elipsoides.
 - Sin cuenca, un ojo grande se lee como globo saliente con aro (haría falta hundir la cuenca en la jaula).
-- Las expresiones no deforman la piel: de frente la silueta no cambia (solo mandíbula y sorpresa).
 - Mechones que entran en cuello y oreja al inclinar; cuellos gruesos cuya bóveda abulta en la nuca al cabecear 25°.
 - La edad solo se expresa con líneas (`est_arrugas`), canas y proporciones.
+
+## Capa de refinado
+
+`scripts/refinado.py` redefine `construir` y `montar` y varias funciones sueltas de `estilizado.py`. Las piezas, los ejemplos, el reparto y los peinados son los de `estilizado.py` y `base_estilizada.py`; la jaula que dibuja el generador (194 vértices) se subdivide una vez (770).
+
+Lo que añade a cualquier cabeza:
+
+- **Piel animable (tabla `PIEL`, claves `piel_*` de la cabeza).** La piel se mueve con los controles que ya existían, sin controles nuevos: `alegre` sube y abomba las mejillas, `enfado` baja y junta el ceño, `sorpresa` sube la frente y estira las mejillas, `triste` sube el extremo interior de la ceja y deja caer las mejillas; `guino_izq/der` y `boca_lado` suben la mejilla de su lado y `ceja_izq/der` mueven la piel de la ceja. Las piezas de `SIGUEN` (`_boca`, `_nariz`, `_arrugas`, `_pelo_extra`, `_patillas`) reciben una clave con el mismo nombre y acompañan a la piel; las placas la siguen solas. Ojos, párpados y cejas no la siguen a propósito.
+- **`expr_estirar` (−1…1).** Estira o encoge la cabeza conservando el volumen (alto ×1,38 con +1; `ESTIRA`). Son tres drivers en la escala de `<N>_giro`, así que estira a lo largo de la cabeza aunque esté girada y el cuello no se deforma. **No escales `<N>_giro` a mano**: lo gobierna este control.
+- **`expr_mofletes` (−1…1).** Hincha o chupa las mejillas.
+- **Siete deslizadores de forma más** (en `FORMAS`, rango −2…2): `cuencas`, `cara_corazon` (negativo = cara de pera), `occipital`, `carrillos`, `perfil_convexo` (negativo = cara plana), `hocico`, `asimetria`.
+
+### Mapa anatómico de parches (`est_parches = 1`, con `est_piezas = 1`)
+
+Las siete placas de la base se parten por líneas anatómicas **sin mover su contorno exterior**, que sigue siendo el de la referencia (tabla `PIEZAS_ANAT` en `refinado.py`; `est_parches = 0` vuelve a las siete). Cada parche es una unidad con hueso, grasa o músculo propio, y por eso sirve a la vez para modelar y para animar. No busca realismo: la anatomía decide **dónde se corta**, no cuánto detalle hay.
+
+| Parche (pieza) | Sale de | Qué es | Modela | Lo mueven |
+|---|---|---|---|---|
+| `frente` | nuevo | hueso frontal, músculo frontal | frente plana o abombada | `sorpresa`, `ceja_*` |
+| `sien` | nuevo | fosa temporal | sien hundida o llena | casi nada (zona rígida) |
+| `entrecejo` | antifaz | glabela y raíz de la nariz (prócer, corrugador) | entrecejo saliente, raíz nasal | `enfado` |
+| `arco` | antifaz | arco superciliar | ceño marcado, ojo hundido | `enfado`, `triste`, `ceja_*` |
+| `cuencas` | base | órbita y párpados (orbicular) | ojo hundido o a ras | `parpadeo`, `guino_*` |
+| `ojera` | antifaz | párpado inferior y surco de la ojera | bolsas, ojo cansado | `alegre`, `guino_*` |
+| `pomulos` | base | hueso cigomático y grasa malar | pómulo alto, marcado | `alegre`, `boca_lado` |
+| `mejilla` | mandíbula | mejilla blanda (bucinador, grasa bucal) | mejilla llena o chupada | `mofletes`, `alegre`, `triste` |
+| `masetero` | mandíbula | rama de la mandíbula y masetero | mandíbula ancha, ángulo | `mandibula` (zona dura) |
+| `carrillo` | mandíbula | borde de la mandíbula junto al mentón | carrillos, edad | `mandibula`, `triste` |
+| `labio_sup` | hocico | labio superior y filtrum (orbicular de la boca) | hocico, labio largo | `boca_o`, `boca_e` |
+| `labio_inf` | hocico | labio inferior y surco mentolabial | labio saliente | `mandibula`, `boca_o` |
+| `comisura` | nuevo | modiolo: nudo donde se cruzan los músculos que tiran de la boca | — (es un punto de referencia) | `alegre`, `triste`, `boca_lado` |
+| `menton` | base | mentón (músculo mentoniano) | mentón saliente o huidizo | `mandibula` |
+
+Fuentes del reparto: las unidades estéticas de la cara (González-Ulloa), los compartimentos de grasa facial (Rohrich y Pessa, 2007), las unidades de acción del FACS (Ekman y Friesen) y los planos de cabeza de los manuales de dibujo (Loomis, Bridgman, Asaro). Se toman como criterio de corte; las medidas siguen saliendo de la referencia del usuario.
+
+- **Deslizadores por parche:** `P_<parche>_volumen` (sale o entra) y `P_<parche>_altura` (sube o baja), rango −1…2, 3 mm por unidad en el centro (`claves_parche`). El peso es 1 dentro del contorno. Medido sobre la superficie suavizada: con la jaula densa todos llegan a 2,1–3,0 mm (antes `comisura` 1,5, `cuencas` 1,9 y `patillas` 1,0) y el efecto queda más ceñido al parche. El peso cae en 4 mm fuera del contorno.
+- **Límite:** por debajo de −1 las placas vecinas se rompen (el contorno se traza con rayos y la abolladura los desvía); por eso el mínimo es −1. A −1 la placa del pómulo todavía se alarga hacia la oreja con `P_mejilla_volumen` o `P_masetero_volumen`. Es un defecto de la vista de placas, no de la piel.
+- Prueba: `blender -b BASE-ESTILIZADA-REFINADA.blend -P scripts/pruebas/prueba_parches.py` → `_salidas/pruebas/<fecha>_parches/` (`mapa.png`, `deslizadores.png`).
+- **Subunidades de la nariz** (`subunidades_nariz`, materiales `MAT_EST_Nariz<Dorso|Pared|Punta|Ala|Base>`): la nariz sigue siendo una sola malla lisa y sus caras se reparten por color. Cada subunidad es la zona que gobierna una propiedad: dorso → `nariz_puente` y `nariz_arco`; punta → `nariz_punta` y `nariz_bulbo`; alas → `nariz_alas`. Los bordes entre subunidades salen escalonados porque la rejilla de la nariz es de 7 × 8 caras.
+- Pendiente: no hay parche bajo el mentón (las placas se proyectan desde el eje hacia fuera y no llegan a esa cara).
+
+### Párpado, pestaña y oreja
+
+`estilizado.py` construye estas piezas con funciones sueltas (`_asentar_parpado`, `_parpado_abajo`, `_pestana`, `_oreja`, `_labio_anillos`, `_labio_volumen`) y la tabla `OJO`, que `construir()` busca por nombre. `refinado.py` las redefine: la versión que cuenta es la suya.
+
+- **Párpado.** El parpadeo cierra a media altura del ojo (`OJO['cierre']` = 100°, antes 112°, en el borde de abajo) y el párpado inferior sube a su encuentro a partir de 70° (`PARPADO['sube']`). El casquete ya no se posa sobre la cara como una burbuja: donde queda a menos de 1,2 mm de la piel se funde con ella (`PARPADO['filete']`) y lo que quedaba escondido se tiende justo bajo ella. Solo sin placas (`est_piezas = 0`); con placas el párpado sigue dentro de su cuenca.
+- **El aro fino que rodea el ojo en el visor y en las vistas** es el contorno de objeto de Workbench (`show_object_outline`), no la malla: sin ese contorno, y en three.js, no se ve.
+- **Pestañas**, arriba y abajo, colgadas del borde libre de cada párpado: se recalculan en cada pose, así que parpadeo, guiños y gestos las llevan. Resueltas como en `_ref/pestanas_grafica.png`: una banda gráfica, oscura y plana, tendida sobre el párpado (y sobre la piel donde el párpado se acaba), que termina en punta hacia la nariz y en rabillo hacia la sien; abajo, una línea fina; y, si se piden, púas triangulares en la esquina exterior.
+
+| Propiedad | Rango | Qué hace |
+|---|---|---|
+| `est_pestanas` | 0…0,004 | ancho de la banda de arriba (0 = sin ella) |
+| `est_pestanas_inf` | 0…0,003 (0) | ancho de la línea de abajo |
+| `est_pestanas_estilo` | −1…1 (0) | masculinas (−: banda fina y pareja, casi sin puntas) o femeninas (+: gruesa, cargada hacia la comisura, con punta interior y rabillo) |
+| `est_pestanas_largo` | 0,3…2,5 (1) | largo de las puntas: rabillo, punta interior y púas |
+| `est_pestanas_mechones` | 0…9 (0) | púas por ojo en la esquina exterior de abajo; arriba, la mitad |
+| `est_rabillo` | 0…1 | alarga y levanta el rabillo |
+
+  Puntos de partida: masculinas `pestanas` .0014, `estilo` −1, `inf` .0004; neutras .0020, 0, `inf` .0006, `rabillo` .2; femeninas .0028, `estilo` 1, `inf` .0008, `mechones` 3, `rabillo` .7. Sonda: `scripts/pruebas/prueba_pestanas.py`.
+  La pestaña **no lleva Subsurf**: su sección es un triángulo plano y la subdivisión la encoge hasta dejarla en un hilo. Con banda ancha conviene `est_pliegue = 0`: el pliegue queda debajo y asoma como una segunda línea.
+- **Oreja por partes**: hélix, antihélix con sus dos ramas, raíz del hélix, concha, trago, antitrago y lóbulo. Controles nuevos:
+
+| Propiedad | Rango | Qué hace |
+|---|---|---|
+| `est_oreja_helix` | 0…1,6 (1) | grosor del reborde enrollado |
+| `est_oreja_lobulo` | −1…1,5 (0,5) | lóbulo grande y colgante (+) o pequeño y pegado (−) |
+| `est_oreja_punta` | 0…1 (0) | oreja en punta, hacia arriba y atrás |
+| `est_oreja_giro` | −15…30° (8) | inclinación hacia atrás |
+| `est_oreja_altura` | ±0,02 m (0) | sube o baja la oreja |
+
+  `est_oreja_detalle` sigue mandando sobre el relieve interior (0 = pabellón liso con su reborde). La malla es radial (un polo en el conducto, 9 anillos y 24 radios): cada parte es una banda de anillos o un sector de radios, así que en el mapa de parches los colores (`MAT_EST_Oreja<Helix|Antihelix|Concha|Trago|Lobulo>`) tienen el borde limpio.
+- **Volúmenes de ojo y labios** (como en `_ref/sistema_volumenes.png`: cada rasgo es una masa limpia con su color).
+  - Párpado: `est_parpado_grosor` (0,0002…0,003; 0,0004) lo lleva de lámina fina a aro grueso con canto. En el mapa de parches nunca baja de 1,8 mm y lleva color propio (`MAT_EST_ParpadoAro`). La pestaña se apoya encima, sea cual sea el grosor.
+  - Labios: el perfil tiene dos anillos más (hombro y bajada), así que cada labio es una masa redonda y no una arista. `est_labio_volumen_sup` y `est_labio_volumen_inf` (0,2…2,5; 1) regulan cuánto sale cada uno. En el mapa de parches el de abajo lleva su color (`MAT_EST_LabioAbajo`).
+- Límites vistos: con `oreja_lobulo = −1` el lóbulo acaba en gancho; en `sorpresa` y `triste` asoman trazos finos del contorno junto al ojo.
+
+### Jaula densa
+
+`densificar(o)` subdivide una vez la jaula (Catmull-Clark, 194 → 770 vértices, 768 quads) conservando todas las claves, y el suavizado de la cabeza baja de 2 niveles a 1: **la superficie final es la misma**. Lo que cambia es que los campos de forma, de piel y de parche se calculan sobre cuatro veces más puntos. Se ejecuta sola dentro de `tapas_quads`, así que una cabeza traída de BASE-ESTILIZADA se densifica al regenerarla (propiedad `est_densa` de la malla). No se puede deshacer en el sitio.
+
+- Con `est_planos = 1` las facetas son las de la jaula densa, más pequeñas y redondeadas que las de la base.
+- Los puntos de referencia (`est_punto`) pasan al vértice nuevo más cercano; las piezas se desplazan menos de 1 mm.
+- Los gobiernos de las claves animables se pierden al densificar y `construir` los repone: no llames a `densificar` suelto sobre una cabeza montada.
+
+Cambios habituales: una clave de piel nueva es un campo `_p_<nombre>(p)` más su entrada en `PIEL` (campo, control, mínimo, máximo, puntos del remapeo); una pieza nueva que deba acompañar a la piel se añade a `SIGUEN`.
+
+Reglas y límites medidos (2026-12-13):
+
+- Las mejillas se frenan al llegar al borde inferior del ojo (`_bajo_ojo`). Sin ese freno, `alegre 2` + `mofletes 1` tapaba el ojo en una cabeza de ojos pequeños (iris a la vista 16 %); con el freno y la jaula densa queda en el 51 % (54 % sin mofletes), pero la comisura de la boca se hunde hasta 4,8 mm en la mejilla (2,1 mm con `alegre 2` solo). Es la combinación más floja: úsala con medida.
+- De frente la silueta sigue cambiando poco con las expresiones (0,1–0,6 %); lo que sí la cambia son `mofletes` (1,7–2,2 %) y `estirar`. Con melena que tapa las mejillas, nada.
+- Una cabeza cuesta unos 9 ms por fotograma en la prueba (85 000 caras evaluadas, peinado de melena).
+- Siguen pendientes los límites de la base: nariz en prisma, bigote y perilla de elipsoides, ojo sin cuenca modelada.
+

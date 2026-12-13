@@ -5,7 +5,7 @@
 ## Dónde va cada cosa
 
 ```
-BASE-MAESTRA.blend  BASE-ESTILIZADA.blend      raíz: SOLO las dos bases
+BASE-MAESTRA.blend  BASE-ESTILIZADA-REFINADA.blend      raíz: SOLO las dos bases
 scripts/  texturas/  docs/  AGENTS.md         versionado
 _salidas/                                      todo lo generado (local, regenerable)
   bases/<BASE>/                                vistas y láminas de una base
@@ -31,7 +31,7 @@ _archivo/   material apartado: <AAAA-MM-DD>_<motivo>/
 
 | Parte | Forma | Ejemplos |
 |---|---|---|
-| sujeto, base o catálogo | MAYÚSCULAS-CON-GUION | `BASE-MAESTRA` `BASE-ESTILIZADA` `TIPOS-MAESTRA` |
+| sujeto, base o catálogo | MAYÚSCULAS-CON-GUION | `BASE-MAESTRA` `BASE-ESTILIZADA-REFINADA` `TIPOS-MAESTRA` |
 | sujeto, personaje | minusculas_con_guion_bajo | `chica_gato` `personaje_24` `variante_referencia` |
 | separador | doble guion bajo | `__` |
 | contenido | minusculas-con-guiones | `esculpida` `frente` `tres-cuartos` `lamina-tipos` `peinados-frente` |
@@ -50,8 +50,8 @@ Un guion nunca compone una ruta de salida: se la pide a `scripts/rutas.py`.
 
 ```python
 import rutas as R
-R.base_blend(R.BASE_ESTILIZADA)                 # <raíz>/BASE-ESTILIZADA.blend
-R.base(R.BASE_ESTILIZADA, 'reparto-perfil')     # _salidas/bases/BASE-ESTILIZADA/BASE-ESTILIZADA__reparto-perfil.png
+R.base_blend(R.BASE_ESTILIZADA)                 # <raíz>/BASE-ESTILIZADA-REFINADA.blend
+R.base(R.BASE_ESTILIZADA, 'reparto-perfil')     # _salidas/bases/BASE-ESTILIZADA-REFINADA/BASE-ESTILIZADA-REFINADA__reparto-perfil.png
 R.tipos('TIPOS-MAESTRA', None, 'blend')         # _salidas/tipos/TIPOS-MAESTRA.blend
 R.personaje('chica_gato', None, 'blend')        # _salidas/personajes/chica_gato/chica_gato.blend
 R.personaje('chica_gato', 'esculpida-lamina')   # .../chica_gato__esculpida-lamina.png
@@ -81,12 +81,12 @@ Claves de forma en `minusculas_con_guion_bajo`; por zona `Z_<zona>_<volumen|tama
 
 0. Ejecutar la comprobación; tiene que terminar en `COMPROBADO`:
    ```
-   blender -b BASE-ESTILIZADA.blend --python-exit-code 1 -P scripts/comprobar.py
+   blender -b BASE-ESTILIZADA-REFINADA.blend --python-exit-code 1 -P scripts/comprobar.py
    ```
    Cubre los puntos 2, 3 y 5 y avisa del 4.
 1. `git status` no debe enseñar nada dentro de carpetas `_*/`, ni `*.blend1`, ni `__pycache__`.
-2. En la raíz, solo `BASE-MAESTRA.blend` y `BASE-ESTILIZADA.blend` como `.blend`.
-3. Si cambió `scripts/estilizado.py` o `scripts/base_estilizada.py`: la base está regenerada (el texto `EST_reajustar.py` de dentro coincide con el `.py`) y tiene 194 vértices.
+2. En la raíz, solo `BASE-MAESTRA.blend` y `BASE-ESTILIZADA-REFINADA.blend` como `.blend`.
+3. Si cambió `scripts/estilizado.py` o `scripts/base_estilizada.py`: la base está regenerada con `scripts/base_refinada.py` (el texto `EST_reajustar.py` de dentro coincide con `estilizado.py` + `refinado.py`) y tiene 770 vértices.
 4. Si cambió `scripts/web/main.js`: `visor.min.js` está recompilado. Si cambió el HTML o el CSS de las páginas: `npm run scan` en `scripts/web` sin hallazgos altos ni medios.
 5. Las imágenes del README viven en `docs/img/` (copias reducidas en JPG); no se enlaza a `_salidas/`.
 6. Nada de `_ref/` en carpetas versionadas: son imágenes de otros autores.

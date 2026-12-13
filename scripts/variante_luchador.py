@@ -1,10 +1,10 @@
-# Variante de BASE-ESTILIZADA con parecido a la referencia _ref/luchador_cinta.png: hombre joven de rasgos duros.
+# Variante de BASE-ESTILIZADA-REFINADA con parecido a la referencia _ref/luchador_cinta.png: hombre joven de rasgos duros.
 # Lo que se busca: cara ancha y angulosa de mandíbula fuerte y mentón cuadrado; ojos grandes, redondeados y algo juntos, con ceño;
 # cejas gruesas, oscuras y rectas, bajas por dentro; nariz recta, afilada, de puente alto y estrecho; ojos algo juntos; boca seria y estrecha; cuello grueso; piel tostada;
 # pelo corto oscuro de punta con las sienes cortas; cinta roja en la frente, anudada atrás, con las dos colas sueltas.
-# Uso (desde la raíz del proyecto):  blender -b BASE-ESTILIZADA.blend -P scripts/variante_luchador.py
+# Uso (desde la raíz del proyecto):  blender -b BASE-ESTILIZADA-REFINADA.blend -P scripts/variante_luchador.py
 #   ->  _salidas/personajes/luchador_cinta/luchador_cinta.blend y sus vistas (__frente, __tres-cuartos, __perfil, __cara, __detras)
-# No modifica BASE-ESTILIZADA.blend: trabaja sobre lo cargado en memoria y guarda con otro nombre.
+# No modifica BASE-ESTILIZADA-REFINADA.blend: trabaja sobre lo cargado en memoria y guarda con otro nombre.
 import bpy, bmesh, os, sys, math
 from mathutils import Vector, Euler
 from mathutils.bvhtree import BVHTree
@@ -18,7 +18,7 @@ FORMA = dict(cara_ancha=.15, cara_larga=.15, craneo_ancho=.3, frente_ancha=.5,
              pomulos=.2, pomulos_marcados=.3, mejillas=-.15, ceja_marcada=1.5,
              ojos_grandes=.5, ojos_rasgados=-.05, ojos_separados=-1.2,
              nariz_ancha=-.35, nariz_proyectada=.85, puente_alto=1.1, nariz_larga=0., labios_gruesos=.2, boca_ancha=-.3)
-PIEZAS = dict(ojo_dx=-.0050, ojo_radio=.0260, ojo_fondo=.62, ojo_alto=.67, pupila=.40, iris=1.35, mirada_abre=11, parpado=56, pliegue=9, lagrimal=.6, pestanas=.0019, rabillo=0.,
+PIEZAS = dict(ojo_dx=-.0050, ojo_radio=.0260, ojo_fondo=.62, ojo_alto=.67, pupila=.40, iris=1.35, mirada_abre=11, parpado=56, pliegue=9, lagrimal=.6, pestanas=.0026, pestanas_estilo=-1., pestanas_inf=.0005, rabillo=0.,
               ceja_int=-.0120, ceja_ext=.0060, ceja_grosor=.0115, ceja_arco=0., ceja_largo=1.6,
               sonrisa=-.003, boca_ancho=.66, labio=.0019, labio_inf=1.35, arco_cupido=.45, dientes=0,
               nariz_tamano=1.0, nariz_alas=.88, nariz_puente=.68, nariz_punta=-.1, nariz_bulbo=-.7, nariz_arco=.1,

@@ -1,6 +1,6 @@
 # character-rostros
 
-Dos bases de cabeza para Blender 5.2 (`BASE-MAESTRA.blend`, realista para esculpir; `BASE-ESTILIZADA.blend`, estilizada con piezas y expresiones) y los guiones que las generan. Visión general y comandos: `README.md`.
+Dos bases de cabeza para Blender 5.2 (`BASE-MAESTRA.blend`, realista para esculpir; `BASE-ESTILIZADA-REFINADA.blend`, estilizada con piezas, expresiones, piel animable y mapa anatómico de parches, que es **la referencia** para todo personaje estilizado) y los guiones que las generan. La antigua `BASE-ESTILIZADA.blend` ya no existe: no la recrees. Visión general y comandos: `README.md`.
 
 Este archivo es la entrada para **cualquier agente de programación** (y para quien llegue nuevo al proyecto). No depende de ninguna herramienta concreta: las reglas están aquí y el detalle de cada tarea, en las guías de `docs/guias/`.
 
@@ -9,12 +9,12 @@ Este archivo es la entrada para **cualquier agente de programación** (y para qu
 - **En la raíz solo viven las dos bases.** Cualquier otro `.blend`, imagen, GLB o página va a `_salidas/` con el nombre que da `scripts/rutas.py`. No compongas rutas a mano en un guion nuevo.
 - **Nombres:** `<sujeto>[__<contenido>].<ext>`; sujeto de base en MAYÚSCULAS-CON-GUION, personaje en `minusculas_con_guion_bajo`, contenido en `minusculas-con-guiones`. Sin versiones ni fechas en el nombre. Detalle en `docs/guias/salidas-y-nombres.md`.
 - **Las carpetas `_*/` no se suben** (`_salidas`, `_base`, `_ref`, `_sketch`, `_archivo`). `_ref/` contiene obra de terceros: no la copies a carpetas versionadas.
-- **Las bases se regeneran, no se editan a mano.** Un cambio en una base se hace en su guion y se regenera. Después de regenerar BASE-ESTILIZADA comprueba la línea `OK BASE-ESTILIZADA`: 194 vértices, 192 quads, 0 aristas abiertas.
-- **`scripts/estilizado.py` y el texto `EST_reajustar.py` de BASE-ESTILIZADA.blend son el mismo guion.** Edita el `.py` y regenera la base; no edites el texto embebido.
+- **Las bases se regeneran, no se editan a mano.** Un cambio en una base se hace en su guion y se regenera. La estilizada se regenera con `blender -b --factory-startup -P scripts/base_refinada.py`; comprueba las líneas `OK jaula` (770 vértices, 768 quads, 0 aristas abiertas) y `OK BASE-ESTILIZADA-REFINADA`. Si está abierta en Blender, `blender -b --factory-startup -P scripts/base_refinada.py -- ensayo` genera `_salidas/tmp/ENSAYO-REFINADA.blend` sin tocar la base.
+- **El texto `EST_reajustar.py` de BASE-ESTILIZADA-REFINADA.blend es `scripts/estilizado.py` seguido de `scripts/refinado.py`.** Edita los `.py` y regenera la base; no edites el texto embebido. `estilizado.py` construye las piezas y `refinado.py` redefine encima lo que refina (piel, párpado, pestañas, oreja, labios, parches); `scripts/base_estilizada.py` (jaula, reparto y peinados) es la primera capa del generador y no se ejecuta suelto.
 - **No guardes una sesión de Blender abierta por el usuario** sin que lo pida, y no regeneres una base mientras él la tiene abierta sin avisarle: si guarda después (Ctrl+S), su sesión antigua pisa el archivo nuevo. Ha pasado tres veces.
 - **Comprueba lo que cambies con una imagen de cerca y otra de perfil** antes de darlo por bueno; las vistas lejanas esconden bordes dentados, piezas que flotan y globos oculares que asoman.
 - **Mide sobre la referencia del usuario antes de construir.** No inventes proporciones ni mallas por coordenadas.
-- **Antes de subir cambios**, `blender -b BASE-ESTILIZADA.blend --python-exit-code 1 -P scripts/comprobar.py` tiene que terminar en `COMPROBADO`.
+- **Antes de subir cambios**, `blender -b BASE-ESTILIZADA-REFINADA.blend --python-exit-code 1 -P scripts/comprobar.py` tiene que terminar en `COMPROBADO`.
 - **Commits y push solo cuando el usuario los pida.** El repositorio está fuera de Google Drive (`--separate-git-dir`); en la carpeta de trabajo `.git` es un archivo puntero.
 - Todo el proyecto (código, nombres, documentación) está en español.
 

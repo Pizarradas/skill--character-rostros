@@ -1,13 +1,13 @@
 # Comprobación de mandíbula, cuello con punto de giro y pelo sobre cabezas del reparto (hojas jpg).
-# Uso (desde la raíz del proyecto):  blender -b BASE-ESTILIZADA.blend -P scripts/pruebas/mejora_comprobacion.py [-- <carpeta de salida>]
-#   ->  _salidas/pruebas/<fecha>_comprobacion-mejoras/   (no guarda BASE-ESTILIZADA.blend)
+# Uso (desde la raíz del proyecto):  blender -b BASE-ESTILIZADA-REFINADA.blend -P scripts/pruebas/mejora_comprobacion.py [-- <carpeta de salida>]
+#   ->  _salidas/pruebas/<fecha>_comprobacion-mejoras/   (no guarda BASE-ESTILIZADA-REFINADA.blend)
 import bpy, math, os, sys
 import numpy as np
 from mathutils import Vector, Euler, Matrix
 from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import rutas as R
-D = bpy.data; sc = bpy.context.scene; cam = D.objects['CAM_orto']; dest = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else R.prueba('comprobacion-mejoras')
+import rutas as RU      # «R» es, más abajo, la raíz del montaje de cada cabeza
+D = bpy.data; sc = bpy.context.scene; cam = D.objects['CAM_orto']; dest = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else RU.prueba('comprobacion-mejoras')
 CT = ('alegre', 'enfado', 'sorpresa', 'triste', 'parpadeo', 'guino_izq', 'guino_der', 'ceja_izq', 'ceja_der', 'boca_lado', 'mirada_x', 'mirada_z', 'mandibula', 'pelo_x', 'pelo_y')
 def dgraph(): bpy.context.view_layer.update(); return bpy.context.evaluated_depsgraph_get()
 def raiz_de(o): return o.parent.parent if o.parent else o
@@ -24,13 +24,13 @@ def solo(F):
     for x in D.objects: x.hide_render = x not in F and x is not cam
 def camara(c, grados, ancho, elev=0):
     an = math.radians(grados); el = math.radians(elev); cam.location = c + Vector((math.sin(an) * math.cos(el) * 3, -math.cos(an) * math.cos(el) * 3, math.sin(el) * 3)); cam.rotation_euler = Euler((math.pi / 2 - el, 0, an)); cam.data.ortho_scale = ancho
-def render(nombre): sc.render.filepath = os.path.join(R.tmp(), nombre); bpy.ops.render.render(write_still=True); return nombre
+def render(nombre): sc.render.filepath = os.path.join(RU.tmp(), nombre); bpy.ops.render.render(write_still=True); return nombre
 def alfa(nombre):
-    im = D.images.load(os.path.join(R.tmp(), nombre)); a = np.array(im.pixels[:], dtype=np.float32).reshape(im.size[1], im.size[0], 4)[:, :, 3] > .5; D.images.remove(im); return a
+    im = D.images.load(os.path.join(RU.tmp(), nombre)); a = np.array(im.pixels[:], dtype=np.float32).reshape(im.size[1], im.size[0], 4)[:, :, 3] > .5; D.images.remove(im); return a
 def hoja(nombres, cols, salida, W, H):
     filas = (len(nombres) + cols - 1) // cols; big = np.ones((H * filas, W * cols, 4), dtype=np.float32)
     for i, n in enumerate(nombres):
-        im = D.images.load(os.path.join(R.tmp(), n)); a = np.array(im.pixels[:], dtype=np.float32).reshape(H, W, 4); r, c = divmod(i, cols)
+        im = D.images.load(os.path.join(RU.tmp(), n)); a = np.array(im.pixels[:], dtype=np.float32).reshape(H, W, 4); r, c = divmod(i, cols)
         big[(filas - 1 - r) * H:(filas - r) * H, c * W:(c + 1) * W] = a; D.images.remove(im)
     im = D.images.new('hoja', W * cols, H * filas); im.pixels = big.ravel(); im.filepath_raw = os.path.join(dest, salida); im.file_format = 'JPEG'; im.save()
 CAB = [o for o in D.objects if o.get('est_base') and o.name.startswith(('REP_', 'EJ_'))]

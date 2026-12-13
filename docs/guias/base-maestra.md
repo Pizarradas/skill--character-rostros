@@ -24,7 +24,7 @@ Los deslizadores **se suman**. Para rostros creíbles: ±0,2 a ±0,6, y `femenin
 
 ## Cómo está hecho (`scripts/base_maestra.py`)
 
-- `MORFOS`: cada deslizador es una lista de **campos de deformación por coordenadas** (`utilidades.campo`: centro `c`, radios `r`, meseta `pl`, `par` simétrico, traslación `t`, escala `s`, giros `inc` / `rz`). Como dependen de la posición y no de la topología, valen para cualquier malla en el mismo marco; BASE-ESTILIZADA los reutiliza.
+- `MORFOS`: cada deslizador es una lista de **campos de deformación por coordenadas** (`utilidades.campo`: centro `c`, radios `r`, meseta `pl`, `par` simétrico, traslación `t`, escala `s`, giros `inc` / `rz`). Como dependen de la posición y no de la topología, valen para cualquier malla en el mismo marco; BASE-ESTILIZADA-REFINADA los reutiliza.
 - `zona_de(s, y, z)` clasifica cada cara por la posición de su centro; `zonas()` crea face sets y las claves `Z_*`; `textura_zonas()` pinta el mapa UV.
 - `TIPOS`: los 5 tipos de la lámina de la base.
 - Nuevo deslizador: añadir una entrada a `MORFOS` y regenerar. Las coordenadas se miden sobre la malla (ojo en `OJO`, boca en `BOCA`), no se inventan.
@@ -37,7 +37,7 @@ blender -b _base/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend 
 
 Escribe `BASE-MAESTRA.blend`, `texturas/zonas_cabeza.png` y `_salidas/bases/BASE-MAESTRA/BASE-MAESTRA__lamina-tipos.png`. Debe terminar con `OK BASE-MAESTRA 318 verts ['MULTIRES'] [(5, 5, 5)]`. Necesita el paquete en `_base/` (descarga en el README).
 
-La base está **aprobada por el usuario**: no la regeneres por rutina, solo cuando cambie su guion, y enseña la lámina antes y después. BASE-ESTILIZADA importa `MORFOS` y `FEMENINO` de este guion: si los cambias, regenera también la estilizada y revisa su reparto.
+La base está **aprobada por el usuario**: no la regeneres por rutina, solo cuando cambie su guion, y enseña la lámina antes y después. BASE-ESTILIZADA-REFINADA importa `MORFOS` y `FEMENINO` de este guion: si los cambias, regenera también la estilizada y revisa su reparto.
 
 ## Catálogo de tipos
 

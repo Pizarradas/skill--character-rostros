@@ -69,16 +69,16 @@ def indice():
         fichas.append('''    <article class="mol-card layout-grid__col-xs-12 layout-grid__col-sm-6 layout-grid__col-lg-4">
       <div class="mol-card__media">%s</div>
       <h2 class="mol-card__title"><a class="mol-card__link" href="%s/%s.html">%s</a></h2>
-      <div class="mol-card__body"><p>Objeto <code>%s</code> de BASE-ESTILIZADA, con sus expresiones y pruebas de animación.</p></div>
+      <div class="mol-card__body"><p>Objeto <code>%s</code> de BASE-ESTILIZADA-REFINADA, con sus expresiones y pruebas de animación.</p></div>
       <footer class="mol-card__footer"><div class="layout-cluster layout-cluster--between"><div class="mol-label-group">%s</div><a class="atom-btn atom-btn--secondary atom-btn--size-sm" href="%s/%s.glb" download aria-label="Descargar el GLB de %s">Descargar GLB</a></div></footer>
     </article>''' % (media, s, s, t, html.escape(d['objeto']), ''.join(pildoras), s, s, t))
     if not fichas:
         fichas = ['''    <div class="mol-empty-state mol-empty-state--bordered layout-grid__col-xs-12">
       <h2 class="mol-empty-state__title">Todavía no hay ningún personaje exportado</h2>
-      <p class="mol-empty-state__text">Exporta uno con <code>blender -b BASE-ESTILIZADA.blend -P scripts/web/exportar_web.py -- REP_Priya Priya</code> y aparecerá aquí.</p>
-    </div>''']; resumen = 'Cabezas de BASE-ESTILIZADA exportadas a three.js.'
+      <p class="mol-empty-state__text">Exporta uno con <code>blender -b BASE-ESTILIZADA-REFINADA.blend -P scripts/web/exportar_web.py -- REP_Priya Priya</code> y aparecerá aquí.</p>
+    </div>''']; resumen = 'Cabezas de BASE-ESTILIZADA-REFINADA exportadas a three.js.'
     else:
-        resumen = '%d %s de BASE-ESTILIZADA en three.js. Cada página es un archivo suelto con el modelo, el visor y sus pruebas de animación dentro.' % (
+        resumen = '%d %s de BASE-ESTILIZADA-REFINADA en three.js. Cada página es un archivo suelto con el modelo, el visor y sus pruebas de animación dentro.' % (
             len(fichas), 'cabeza exportada' if len(fichas) == 1 else 'cabezas exportadas')
     destino = R.web_indice(); open(destino, 'w', encoding='utf-8').write(_rellena('plantilla_indice.html', dict(_estilos(), __RESUMEN__=resumen, __FICHAS__='\n'.join(fichas))))
     return destino

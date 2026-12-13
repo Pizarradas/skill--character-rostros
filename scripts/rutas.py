@@ -1,6 +1,6 @@
 # RUTAS Y NOMBRES DE SALIDA del proyecto. Todos los guiones escriben a través de este módulo: ninguno compone rutas por su cuenta.
 #
-#   <raíz>/BASE-MAESTRA.blend, BASE-ESTILIZADA.blend      las dos bases (lo único que se guarda en la raíz)
+#   <raíz>/BASE-MAESTRA.blend, BASE-ESTILIZADA-REFINADA.blend      las bases (lo único que se guarda en la raíz)
 #   <raíz>/_salidas/bases/<BASE>/                          vistas y láminas de cada base
 #   <raíz>/_salidas/tipos/                                 catálogo de tipos de rostro
 #   <raíz>/_salidas/personajes/<personaje>/                .blend, etapas y vistas de cada personaje
@@ -10,7 +10,7 @@
 #   <raíz>/_salidas/tmp/                                   intermedios (se pueden borrar siempre)
 #
 # Nombre de archivo:  <sujeto>[__<contenido>].<ext>
-#   sujeto     BASE-MAESTRA, BASE-ESTILIZADA, TIPOS-MAESTRA (mayúsculas con guion) o el personaje en minúsculas_con_guion_bajo
+#   sujeto     BASE-MAESTRA, BASE-ESTILIZADA-REFINADA, TIPOS-MAESTRA (mayúsculas con guion) o el personaje en minúsculas_con_guion_bajo
 #   contenido  minúsculas-con-guiones: etapa (esculpida), vista (frente, tres-cuartos, perfil, detras, cara, ojos, boca, detalle)
 #              o lámina (lamina, lamina-tipos, esculpida-lamina); tema-vista si hacen falta los dos (peinados-frente)
 #   El doble guion bajo separa sujeto de contenido. Sin números de versión: una salida se regenera y se sobrescribe.
@@ -19,7 +19,7 @@ import os, re, datetime
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALIDAS = os.path.join(RAIZ, '_salidas')
 BASE_REALISTA = 'BASE-MAESTRA'
-BASE_ESTILIZADA = 'BASE-ESTILIZADA'
+BASE_ESTILIZADA = 'BASE-ESTILIZADA-REFINADA'      # la base estilizada es la refinada: no hay otra
 MALLAS_BLENDER_STUDIO = os.path.join(RAIZ, '_base', 'human-base-meshes-bundle-v1.4.1', 'human_base_meshes_bundle.blend')
 REFERENCIAS = os.path.join(RAIZ, '_ref')
 TEXTURAS = os.path.join(RAIZ, 'texturas')

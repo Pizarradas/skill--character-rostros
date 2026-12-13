@@ -494,6 +494,60 @@ def _nariz(adaptar=None, apoyar=None):
     me = bpy.data.meshes.new('tmp'); bm.to_mesh(me); bm.free(); return me, n_fosa
 
 
+# --- piezas que una capa posterior puede sustituir (refinado.py lo hace): se buscan por nombre al construir, así que basta redefinirlas.
+OJO = dict(cierre=112., tope=110.)      # cierre: grados del párpado en el parpadeo completo · tope: máximo que admite el borde de arriba
+def _parpado_abajo(theta):
+    """Grados a los que queda el borde del párpado de abajo cuando el de arriba está cerrado theta grados."""
+    return -50 + (theta - 52) * .3
+def _asentar_parpado(V, sup, NA):
+    """Último retoque de los vértices del párpado sin cuenca (V, por columnas de NA + 1 vértices, del contorno al borde). Aquí no hace nada."""
+    return V
+def _labio_anillos(pr, fondo):
+    """Anillos del labio, de fuera a dentro: (ensanche, parte del alto del labio, saliente, junta). pr: saliente del labio; fondo: el de la pared.
+    El último es la pared interior; los demás son labio."""
+    return [(.0022, 1, .0002), (.0010, .55, pr), (0, 0, pr * .45, -.0003), (-.0005, 0, fondo)]      # borde · cresta · filo interior · pared
+def _labio_volumen(g): return 1., 1.      # cuánto sale el labio de arriba y el de abajo respecto a lo que da est_labio
+def _hay_pestanas(g): return g('pestanas') > 0
+def _pestana(arc, abajo, g, r, centro, base, sup=None):
+    """Malla (vértices, caras) de las pestañas de un ojo. arc, abajo: borde libre del párpado de arriba y del de abajo; g: propiedades est_*;
+    r: radio del ojo; centro: el del globo; sup: la superficie de la cabeza (closest_point_on_mesh). Aquí solo la de arriba."""
+    grosor, rabillo = g('pestanas'), g('rabillo'); m = len(arc); rad = [grosor * (.25 + .75 * math.sin(math.pi * i / (m - 1))) for i in range(m)]
+    if rabillo > 0:            # rabillo: la pestaña sigue más allá de la comisura, hacia fuera y hacia arriba, y se afila
+        arc = list(arc)
+        if abs(arc[0].x) > abs(arc[-1].x): arc.reverse()
+        t_ = (arc[-1] - arc[-3]).normalized(); d_r = (t_ * .75 + Vector((0, -.15, .55))).normalized(); lr = r * .42 * rabillo; r0 = grosor * .62; rad[-1] = r0; rad[-2] = max(rad[-2], r0)
+        for k_ in (1, 2, 3): arc.append(arc[m - 1] + d_r * (lr * k_ / 3) + Vector((0, 0, lr * .12 * (k_ / 3) ** 2))); rad.append(r0 * (1 - k_ / 3.2))
+    return _tubo(arc, rad, seg=6, base=base, up=Vector((0, 0, 1)))
+def _oreja(g, lado, cz):
+    """Malla (vértices, caras) de las dos orejas. lado(y, z): x de la piel en el costado; cz: altura del ojo."""
+    h = g('oreja'); W = h * g('oreja_ancho'); an = math.radians(g('oreja_angulo')); zc = cz - .013; yc = -.020; xs = lado(yc - W, zc); det = g('oreja_detalle'); n = 14 if det > 0 else 8; Df = .0065 * h / .031
+    sm = lambda t: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, t)))
+    V = []; F = []
+    for sg in (1, -1):
+        b0 = len(V)
+        for i in range(n + 1):
+            for j_ in range(n + 1):
+                a_ = 2 * i / n - 1; b_ = 2 * j_ / n - 1; da = a_ * math.sqrt(1 - b_ * b_ / 2); db = b_ * math.sqrt(1 - a_ * a_ / 2); rho = math.hypot(da, db)
+                u = da * W * (1 + .25 * db) + .14 * W * db; v = db * h                    # más ancha arriba, lóbulo estrecho, inclinada hacia atrás
+                w = Df * (.12 + .88 * rho ** 2.2) * (.2 + .8 * (da + 1) / 2) + Df * .5 * sm((rho - .6) / .25) * sm((da + .85) / .6)      # cuenco + hélix
+                if det > 0:      # relieve: hélix (reborde arriba y detrás), antihélix (segundo pliegue, más suave), concha (cuenco hondo junto al conducto), trago y lóbulo liso y redondo
+                    gau = lambda x, y, cx_, cy_, sx_, sy_: math.exp(-(((x - cx_) / sx_) ** 2 + ((y - cy_) / sy_) ** 2))
+                    w2 = (.10 + .45 * rho ** 2) * (.25 + .75 * (da + 1) / 2)
+                    w2 += .60 * sm((rho - .70) / .16) * sm((db + .50) / .35) * sm((da + .80) / .35)
+                    w2 += .42 * math.exp(-((rho - .46) / .11) ** 2) * sm((da + .15) / .30) * sm((db + .55) / .30)
+                    w2 -= .30 * gau(da, db, -.20, -.08, .30, .34)
+                    w2 += .40 * gau(da, db, -.80, -.10, .15, .20)
+                    w = w * (1 - det) + Df * w2 * det
+                    u = u * (1 - det) + (da * W * (1 + .16 * db) + .10 * W * db) * det; v = db * h * (1 - .05 * det * max(0., -db))
+                d = u + W
+                V.append(Vector((sg * (xs - .0025 + d * math.sin(an) + w * math.cos(an)), yc - W + d * math.cos(an) - w * math.sin(an), zc + v)))
+        fs = [[b0 + i * (n + 1) + k, b0 + (i + 1) * (n + 1) + k, b0 + (i + 1) * (n + 1) + k + 1, b0 + i * (n + 1) + k + 1] for i in range(n) for k in range(n)]
+        q = fs[len(fs) // 2]
+        if (V[q[1]] - V[q[0]]).cross(V[q[3]] - V[q[0]]).x * sg < 0: fs = [f[::-1] for f in fs]
+        F += fs
+    return V, F
+
+
 # --- pelo: cada peinado es una línea de nacimiento + una lista de mechones. Añadir una entrada aquí crea un peinado nuevo.
 # linea(F): por dónde nace el pelo. Lista de (ángulo, altura z): ángulo 0 = frente, 90 = lado, 180 = nuca; F = est_pelo_frente.
 # mechones: cada uno un volumen barrido a lo largo de un camino de puntos (ángulo, t, despegue):
@@ -869,8 +923,8 @@ def construir(o):
     as_fuera = asoma(lambda a: Vector((math.sin(a), -math.cos(a), 0))); as_dentro = asoma(lambda a: Vector((-math.sin(a), -math.cos(a), 0)))
     asoma_up = asoma(lambda a: Vector((0, -math.cos(a), math.sin(a)))); asoma_dn = asoma(lambda a: Vector((0, -math.cos(a), -math.sin(a))))
     def parp(theta, hueco=6., sesgo=0.):        # sesgo: grados que baja el párpado de arriba hacia el lagrimal (+, ceño) o hacia la comisura (-, pena)
-        V = []; F = []; borde = []
-        ae = math.radians(78 - max(12, min(110, theta))); ab = min(math.radians(-50 + (theta - 52) * .3), ae - math.radians(hueco))
+        V = []; F = []; borde = []; bajo = []
+        ae = math.radians(78 - max(12, min(OJO['tope'], theta))); ab = min(math.radians(_parpado_abajo(theta)), ae - math.radians(hueco))
         bo = bi = math.radians(64); rr = math.radians(108)      # bo, bi: comisura y lagrimal; rr: contorno, escondido dentro de la cuenca o de la piel
         if not piezas:      # sin cuenca: el párpado enmarca justo la parte del globo que asoma de la piel
             lim = lambda a_: max(math.radians(22), min(math.radians(64), a_ - math.radians(5)))
@@ -887,16 +941,17 @@ def construir(o):
             fs = [[b0 + j * (NA + 1) + k, b0 + ((j + 1) % NC) * (NA + 1) + k, b0 + ((j + 1) % NC) * (NA + 1) + k + 1, b0 + j * (NA + 1) + k + 1] for j in range(NC) for k in range(NA)]
             q = fs[NB // 2 * NA + NA - 1]
             if (V[q[1]] - V[q[0]]).cross(V[q[3]] - V[q[0]]).dot(V[q[0]] - Vector((sg * cx, ey, cz))) < 0: fs = [f[::-1] for f in fs]
-            F += fs; borde.append([V[b0 + j * (NA + 1) + NA] for j in range(NB + 1)])
-        return V, F, borde
+            F += fs; borde.append([V[b0 + j * (NA + 1) + NA] for j in range(NB + 1)]); bajo.append([V[b0 + (j % NC) * (NA + 1) + NA] for j in range(NB, NC + 1)])
+        if not piezas: _asentar_parpado(V, ev, NA)
+        return V, F, borde, bajo      # borde, bajo: el borde libre de arriba y el de abajo de cada ojo
     def parpadeo(ob, f):                    # f(theta, hueco) da los vértices. Dos poses intermedias: el párpado baja rodeando el globo en vez de cortarlo en línea recta
-        t1, t2 = th0 + (112 - th0) / 3, th0 + (112 - th0) * 2 / 3
+        t1, t2 = th0 + (OJO['cierre'] - th0) / 3, th0 + (OJO['cierre'] - th0) * 2 / 3
         for lado, sfx, guino in ((1, 'izq', 'guino_izq'), (-1, 'der', 'guino_der')):
             _clave(ob, o, 'parpadeo_a_' + sfx, f(t1, 4.), ['parpadeo', guino], lado=lado, puntos=[(0, 0), (1 / 3, 1), (2 / 3, 0)])
             _clave(ob, o, 'parpadeo_b_' + sfx, f(t2, 2.), ['parpadeo', guino], lado=lado, puntos=[(1 / 3, 0), (2 / 3, 1), (1, 0)])
-            _clave(ob, o, 'parpadeo_' + sfx, f(112, .5), ['parpadeo', guino], lado=lado, puntos=[(2 / 3, 0), (1, 1)])
+            _clave(ob, o, 'parpadeo_' + sfx, f(OJO['cierre'], .5), ['parpadeo', guino], lado=lado, puntos=[(2 / 3, 0), (1, 1)])
     if _libre(N + '_parpados'):
-        V, F, _b = parp(th0); po = _obj(N + '_parpados', _mesh(V, F), o, [mat('MAT_EST_Parpado', tuple(c * .70 for c in col_masa['Ojo'])) if piezas else m_parp])
+        V, F = parp(th0)[:2]; po = _obj(N + '_parpados', _mesh(V, F), o, [mat('MAT_EST_Parpado', tuple(c * .70 for c in col_masa['Ojo'])) if piezas else m_parp])
         _expr(po, o, lambda e: parp(th0 + e['lid'], sesgo=e.get('sesgo', 0.))[0])
         parpadeo(po, lambda th, hu: parp(th, hu)[0])
         su = po.modifiers.new('Subdivision', 'SUBSURF'); su.levels = su.render_levels = 0 if planos else 1
@@ -910,7 +965,7 @@ def construir(o):
     if _libre(N + '_lagrimal') and g('lagrimal') > 0:      # carúncula: un huso rosado en el rincón del ojo, entre el blanco y la piel
         bi_ = math.radians(64)
         if not piezas: bi_ = max(math.radians(22), min(math.radians(64), as_dentro - math.radians(5)))
-        ae = math.radians(78 - max(12, min(110, th0))); ab = min(math.radians(-50 + (th0 - 52) * .3), ae - math.radians(6))
+        ae = math.radians(78 - max(12, min(OJO['tope'], th0))); ab = min(math.radians(_parpado_abajo(th0)), ae - math.radians(6))
         if not piezas: ae = min(ae, asoma_up - math.radians(6)); ab = max(ab, -asoma_dn + math.radians(6)); ab = min(ab, ae - math.radians(6))
         # Un parche rosado tendido sobre el globo en el rincón: los párpados lo recortan, así que llena la esquina y su borde hacia el iris es una curva.
         # (Un huso o una bolita encima del párpado parece un grano pegado: rechazado.)
@@ -929,7 +984,7 @@ def construir(o):
         for p in lg_o.data.polygons: p.use_smooth = not planos
     if _libre(N + '_pliegue') and g('pliegue') > 0:      # surco del párpado de arriba: una línea fina de sombra paralela al borde, que muere antes de las comisuras
         def plg(theta, hueco=6., sesgo=0.):       # mismo borde que parp() y unos grados por encima: así acompaña al párpado en el parpadeo y en los gestos
-            ae = math.radians(78 - max(12, min(110, theta))); ab = min(math.radians(-50 + (theta - 52) * .3), ae - math.radians(hueco)); bo = bi = math.radians(64)
+            ae = math.radians(78 - max(12, min(OJO['tope'], theta))); ab = min(math.radians(_parpado_abajo(theta)), ae - math.radians(hueco)); bo = bi = math.radians(64)
             if not piezas:
                 lim = lambda a_: max(math.radians(22), min(math.radians(64), a_ - math.radians(5)))
                 bo, bi = lim(as_fuera), lim(as_dentro); ae = min(ae, asoma_up - math.radians(6)); ab = max(ab, -asoma_dn + math.radians(6)); ab = min(ab, ae - math.radians(hueco))
@@ -947,17 +1002,12 @@ def construir(o):
         V, F = plg(th0); pl_ = _obj(N + '_pliegue', _mesh(V, F), o, [color('MAT_Pliegue_' + N, tuple(c * .6 for c in piel.diffuse_color[:3]))])
         _expr(pl_, o, lambda e: plg(th0 + e['lid'], sesgo=e.get('sesgo', 0.))[0])
         parpadeo(pl_, lambda th, hu: plg(th, hu)[0])
-    if _libre(N + '_pestanas') and g('pestanas') > 0:
+    if _libre(N + '_pestanas') and _hay_pestanas(g):
         def pest(theta, hueco=6., sesgo=0.):
             V = []; F = []
-            for arc in parp(theta, hueco, sesgo)[2]:
-                m = len(arc); rad = [g('pestanas') * (.25 + .75 * math.sin(math.pi * i / (m - 1))) for i in range(m)]
-                if g('rabillo') > 0:            # rabillo: la pestaña sigue más allá de la comisura, hacia fuera y hacia arriba, y se afila
-                    arc = list(arc)
-                    if abs(arc[0].x) > abs(arc[-1].x): arc.reverse()
-                    t_ = (arc[-1] - arc[-3]).normalized(); d_r = (t_ * .75 + Vector((0, -.15, .55))).normalized(); lr = r * .42 * g('rabillo'); r0 = g('pestanas') * .62; rad[-1] = r0; rad[-2] = max(rad[-2], r0)
-                    for k_ in (1, 2, 3): arc.append(arc[m - 1] + d_r * (lr * k_ / 3) + Vector((0, 0, lr * .12 * (k_ / 3) ** 2))); rad.append(r0 * (1 - k_ / 3.2))
-                v, f = _tubo(arc, rad, seg=6, base=len(V), up=Vector((0, 0, 1))); V += v; F += f
+            P_ = parp(theta, hueco, sesgo)
+            for sg, arc, arc2 in zip((1, -1), P_[2], P_[3]):
+                v, f = _pestana(arc, arc2, g, r, Vector((sg * cx, ey, cz)), len(V), ev); V += v; F += f
             return V, F
         V, F = pest(th0); lo_ = _obj(N + '_pestanas', _mesh(V, F), o, [mat('MAT_EST_Pestana', (.05, .04, .04))])
         _expr(lo_, o, lambda e: pest(th0 + e['lid'], sesgo=e.get('sesgo', 0.))[0])
@@ -1014,7 +1064,7 @@ def construir(o):
         w0 = L['corner'].x * g('boca_ancho'); m = 12; hs = g('labio') * 3.0; hi = hs * g('labio_inf'); pr = g('labio') * 1.6; ar = g('arco_cupido'); base = .0004 + capa; nd = int(g('dientes'))
         caida = max(0., -sigue(Vector((0, surf(0, mz - .014), mz - .014))).z)
         def boca(smile, op, wf, lad=0., j=0.):
-            w = w0 * wf * (1 - .08 * j); oj = j * caida * .85; arb = MAND[j][0]; fondo = min(.0010, pr * .36)        # el interior va por delante de la piel, detrás del filo del labio
+            w = w0 * wf * (1 - .08 * j); oj = j * caida * .85; arb = MAND[j][0]; fondo = min(.0010, pr * .36); vs_, vi_ = _labio_volumen(g)        # el interior va por delante de la piel, detrás del filo del labio
             def sf(x, z):
                 loc = arb.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))[0]; return loc.y if loc is not None else surf(x, z)
             def zb(x): return mz + smile * ((x / w) ** 2 - .5) + lad * .0045 * x / w
@@ -1024,11 +1074,11 @@ def construir(o):
                     x = -wl + 2 * wl * i / m; t = x / wl; u = max(0, 1 - t * t); xc = max(-w, min(w, x)); uu = max(0, 1 - (xc / w) ** 2)
                     if arriba: z = zb(xc) + op * .35 * uu + junta + ks * hs * u ** .5 * (1 - ar * .45 * math.exp(-(t / .16) ** 2)) * (1 + .18 * ar * math.exp(-((abs(t) - .32) / .2) ** 2))
                     else: z = zb(xc) - (op + oj) * uu - junta - ks * hi * u ** .45
-                    pts.append(Vector((x, sf(x, z) - base - lift, z)))
+                    pts.append(Vector((x, sf(x, z) - base - lift * (vs_ if arriba else vi_), z)))
                 return pts
-            V = anillo(.0022, 1, .0002) + anillo(.0010, .55, pr) + anillo(0, 0, pr * .45, -.0003) + anillo(-.0005, 0, fondo)        # borde · cresta · filo interior · pared
-            R = 2 * m; F = [[r_ * R + k, r_ * R + (k + 1) % R, (r_ + 1) * R + (k + 1) % R, (r_ + 1) * R + k] for r_ in range(3) for k in range(R)]; mi = [0] * (2 * R) + [1] * R
-            up = lambda i: 3 * R + i; lo = lambda i: 3 * R + (R - i) % R; M0 = len(V); KF = 3
+            AN = _labio_anillos(pr, fondo); na_ = len(AN); V = [q for a_ in AN for q in anillo(*a_)]      # del borde a la pared, hacia dentro
+            R = 2 * m; F = [[r_ * R + k, r_ * R + (k + 1) % R, (r_ + 1) * R + (k + 1) % R, (r_ + 1) * R + k] for r_ in range(na_ - 1) for k in range(R)]; mi = [0] * ((na_ - 2) * R) + [1] * R
+            up = lambda i: (na_ - 1) * R + i; lo = lambda i: (na_ - 1) * R + (R - i) % R; M0 = len(V); KF = 3
             # interior: KF filas entre el labio de arriba y el de abajo, cada una apoyada en la superficie (si no, al abrir la boca se hunde bajo la piel)
             for r_ in range(1, KF + 1):
                 for i in range(1, m):
@@ -1180,31 +1230,7 @@ def construir(o):
         su = pa_.modifiers.new('Subdivision', 'SUBSURF'); su.levels = su.render_levels = 0 if planos else 2
         for p in pa_.data.polygons: p.use_smooth = not planos
     if _libre(N + '_orejas') and g('oreja') > 0:
-        h = g('oreja'); W = h * g('oreja_ancho'); an = math.radians(g('oreja_angulo')); zc = cz - .013; yc = -.020; xs = lado(yc - W, zc); det = g('oreja_detalle'); n = 14 if det > 0 else 8; Df = .0065 * h / .031
-        sm = lambda t: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, t)))
-        V = []; F = []
-        for sg in (1, -1):
-            b0 = len(V)
-            for i in range(n + 1):
-                for j_ in range(n + 1):
-                    a_ = 2 * i / n - 1; b_ = 2 * j_ / n - 1; da = a_ * math.sqrt(1 - b_ * b_ / 2); db = b_ * math.sqrt(1 - a_ * a_ / 2); rho = math.hypot(da, db)
-                    u = da * W * (1 + .25 * db) + .14 * W * db; v = db * h                    # más ancha arriba, lóbulo estrecho, inclinada hacia atrás
-                    w = Df * (.12 + .88 * rho ** 2.2) * (.2 + .8 * (da + 1) / 2) + Df * .5 * sm((rho - .6) / .25) * sm((da + .85) / .6)      # cuenco + hélix
-                    if det > 0:      # relieve: hélix (reborde arriba y detrás), antihélix (segundo pliegue, más suave), concha (cuenco hondo junto al conducto), trago y lóbulo liso y redondo
-                        gau = lambda x, y, cx_, cy_, sx_, sy_: math.exp(-(((x - cx_) / sx_) ** 2 + ((y - cy_) / sy_) ** 2))
-                        w2 = (.10 + .45 * rho ** 2) * (.25 + .75 * (da + 1) / 2)
-                        w2 += .60 * sm((rho - .70) / .16) * sm((db + .50) / .35) * sm((da + .80) / .35)
-                        w2 += .42 * math.exp(-((rho - .46) / .11) ** 2) * sm((da + .15) / .30) * sm((db + .55) / .30)
-                        w2 -= .30 * gau(da, db, -.20, -.08, .30, .34)
-                        w2 += .40 * gau(da, db, -.80, -.10, .15, .20)
-                        w = w * (1 - det) + Df * w2 * det
-                        u = u * (1 - det) + (da * W * (1 + .16 * db) + .10 * W * db) * det; v = db * h * (1 - .05 * det * max(0., -db))
-                    d = u + W
-                    V.append(Vector((sg * (xs - .0025 + d * math.sin(an) + w * math.cos(an)), yc - W + d * math.cos(an) - w * math.sin(an), zc + v)))
-            fs = [[b0 + i * (n + 1) + k, b0 + (i + 1) * (n + 1) + k, b0 + (i + 1) * (n + 1) + k + 1, b0 + i * (n + 1) + k + 1] for i in range(n) for k in range(n)]
-            q = fs[len(fs) // 2]
-            if (V[q[1]] - V[q[0]]).cross(V[q[3]] - V[q[0]]).x * sg < 0: fs = [f[::-1] for f in fs]
-            F += fs
+        h = g('oreja'); V, F = _oreja(g, lado, cz)
         eo = _obj(N + '_orejas', _mesh(V, F), o, [me.materials[7] if zonas or piezas else piel])
         so = eo.modifiers.new('Grosor', 'SOLIDIFY'); so.thickness = .0038 * h / .031; so.offset = -1
         su = eo.modifiers.new('Subdivision', 'SUBSURF'); su.levels = su.render_levels = 0 if planos else 2

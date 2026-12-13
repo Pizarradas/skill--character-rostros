@@ -1,13 +1,13 @@
 # Personajes y variantes
 
-> **Cuándo usar esta guía:** crear un personaje, una variante o un rostro concreto a partir de BASE-MAESTRA (realista, para esculpir) o de BASE-ESTILIZADA (cartoon, animable), por guion o a mano, incluido el parecido a una imagen de referencia. Úsala cuando el usuario pida un personaje nuevo, una variante, un rostro «como esta referencia» o redondear un personaje para ilustración.
+> **Cuándo usar esta guía:** crear un personaje, una variante o un rostro concreto a partir de BASE-MAESTRA (realista, para esculpir) o de BASE-ESTILIZADA-REFINADA (cartoon, animable), por guion o a mano, incluido el parecido a una imagen de referencia. Úsala cuando el usuario pida un personaje nuevo, una variante, un rostro «como esta referencia» o redondear un personaje para ilustración.
 
 ## Elegir base
 
 | El usuario quiere… | Base | Guion |
 |---|---|---|
 | Un rostro para **esculpir** él, anatomía realista o semirrealista | BASE-MAESTRA | `scripts/generar_personaje.py` (+ `esculpir_suave.py`) |
-| Un personaje **estilizado / cartoon**, con ojos, cejas, boca, pelo y expresiones, para animar o llevar a web | BASE-ESTILIZADA | copia de `scripts/variante_referencia.py` |
+| Un personaje **estilizado / cartoon**, con ojos, cejas, boca, pelo y expresiones, para animar o llevar a web | BASE-ESTILIZADA-REFINADA | copia de `scripts/variante_referencia.py` |
 
 Si dice «base maestra» pero pide ojos, cejas, boca o pelo con controles, es la estilizada: la realista no tiene deslizadores de esas piezas. Dilo al elegir.
 
@@ -30,7 +30,7 @@ Las bases **no se modifican**: cada guion carga la base, trabaja en memoria y gu
 
 Valores: ±0,2 a ±0,6 dan rostros creíbles; `femenino` y `suave` ≤ 1. Los deslizadores se suman. Lista completa en la guía [`base-maestra`](base-maestra.md). El guion falla si una clave no existe (`assert not falta`).
 
-## Sobre BASE-ESTILIZADA
+## Sobre BASE-ESTILIZADA-REFINADA
 
 1. Copiar `scripts/variante_referencia.py` a `scripts/variante_<nombre>.py` y cambiar:
    - `NOMBRE` (objeto en Blender, `VAR_<Nombre>`) y `SALIDA` (nombre de archivos, `<nombre>`).
@@ -41,7 +41,7 @@ Valores: ±0,2 a ±0,6 dan rostros creíbles; `femenino` y `suave` ≤ 1. Los de
    - Otro ejemplo completo: `scripts/variante_luchador.py` (rasgos duros, peinado 13 y una cinta en la frente con nudo y colas).
 2. Generar:
    ```
-   blender -b BASE-ESTILIZADA.blend -P scripts/variante_<nombre>.py
+   blender -b BASE-ESTILIZADA-REFINADA.blend -P scripts/variante_<nombre>.py
    ```
    → `<nombre>.blend` (solo el personaje y la cámara, con `EST_reajustar.py` dentro) y vistas `__frente`, `__tres-cuartos`, `__perfil`, `__cara`.
 3. Para probarlo animado en el navegador: guía [`web-threejs`](web-threejs.md).

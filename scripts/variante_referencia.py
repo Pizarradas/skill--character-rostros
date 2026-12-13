@@ -1,9 +1,9 @@
-# Variante de BASE-ESTILIZADA con parecido a una ilustración de referencia (cara larga, ojos grandes almendrados de párpado caído,
+# Variante de BASE-ESTILIZADA-REFINADA con parecido a una ilustración de referencia (cara larga, ojos grandes almendrados de párpado caído,
 # cejas rectas y marcadas, nariz pequeña, boca carnosa y estrecha, cuello largo, melena lisa con raya en medio).
-# Uso (desde la raíz del proyecto):  blender -b BASE-ESTILIZADA.blend -P scripts/variante_referencia.py
+# Uso (desde la raíz del proyecto):  blender -b BASE-ESTILIZADA-REFINADA.blend -P scripts/variante_referencia.py
 #   ->  _salidas/personajes/variante_referencia/variante_referencia.blend y sus vistas (__frente, __tres-cuartos, __perfil, __cara)
 # Sirve de plantilla para otras variantes: copiar el guion, cambiar NOMBRE, SALIDA y las tablas FORMA / PIEZAS / COLORES.
-# No modifica BASE-ESTILIZADA.blend: trabaja sobre lo cargado en memoria y guarda con otro nombre.
+# No modifica BASE-ESTILIZADA-REFINADA.blend: trabaja sobre lo cargado en memoria y guarda con otro nombre.
 import bpy, os, sys, math
 from mathutils import Vector, Euler
 
@@ -42,18 +42,8 @@ E['construir'](o)
 # pendientes: aros grandes de oro colgados del lóbulo (objeto propio, hijo de la cabeza: se mueve con ella)
 import bmesh
 from mathutils import Matrix
-def aros(radio=.027, hilo=.0021, giro=58, fuera=.009, nm=56, nh=8):
-    orejas = D.objects[NOMBRE + '_orejas']; d = bpy.context.evaluated_depsgraph_get(); ev = orejas.evaluated_get(d)
-    pts = [orejas.matrix_local @ v.co for v in ev.data.vertices]; V = []; F = []
-    for sg in (1, -1):
-        lado = [q for q in pts if q.x * sg > 0]; zmin = min(q.z for q in lado); bajos = [q for q in lado if q.z < zmin + .004]
-        lob = sum(bajos, Vector()) / len(bajos); c = lob + Vector((sg * fuera, -.004, -radio + .0035)); a = math.radians(giro) * sg
-        eu = Vector((math.sin(a), -math.cos(a), 0)); ez = Vector((0, 0, 1)); en = eu.cross(ez); b0 = len(V)        # el aro va en el plano (eu, ez), girado para que se vea de frente
-        for i in range(nm):
-            fi = 2 * math.pi * i / nm; rd = eu * math.cos(fi) + ez * math.sin(fi)
-            for k in range(nh):
-                th = 2 * math.pi * k / nh; V.append(c + rd * (radio + hilo * math.cos(th)) + en * (hilo * math.sin(th)))
-        F += [[b0 + i * nh + k, b0 + ((i + 1) % nm) * nh + k, b0 + ((i + 1) % nm) * nh + (k + 1) % nh, b0 + i * nh + (k + 1) % nh] for i in range(nm) for k in range(nh)]
+def aros(radio=.027, hilo=.0021):
+    V, F, info = E['colgar_aros'](o, radio, hilo); print('AROS inclinación y puntos que tocan, por lado:', info)      # colgados midiendo: no atraviesan pelo ni cara
     me = D.meshes.new(NOMBRE + '_pendientes'); me.from_pydata(V, [], F); me.update()
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free()
     for p_ in me.polygons: p_.use_smooth = True

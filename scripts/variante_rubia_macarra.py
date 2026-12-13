@@ -1,4 +1,4 @@
-# Variante de BASE-ESTILIZADA: chica rubia, joven, guapa y con aire macarra y salvaje. Los rasgos siguen la referencia _ref/rubia_macarra_1.png
+# Variante de BASE-ESTILIZADA-REFINADA: chica rubia, joven, guapa y con aire macarra y salvaje. Los rasgos siguen la referencia _ref/rubia_macarra_1.png
 # (una foto; de ella se toman los rasgos, no el color del pelo: el personaje sigue siendo rubio).
 # Lo que se ve en la referencia:
 #   - cara ovalada algo larga, de mandíbula ancha y angulosa, pómulos marcados, mentón firme y frente alta;
@@ -9,9 +9,9 @@
 #   - pelo recogido en un moño alto deshecho, con mechones sueltos que cruzan la frente y caen largos a los dos lados de la cara;
 #   - aros grandes y finos en las orejas, gargantilla de cinta gris ceñida al cuello.
 # Propio del personaje (no está en la referencia): pelo rubio, ojos de forma felina (rasgados, bajos y con lagrimal afilado), ojeras, aro en la nariz, tirita en la mejilla, una ceja levantada y la sonrisa algo ladeada.
-# Uso (desde la raíz del proyecto):  blender -b BASE-ESTILIZADA.blend -P scripts/variante_rubia_macarra.py
+# Uso (desde la raíz del proyecto):  blender -b BASE-ESTILIZADA-REFINADA.blend -P scripts/variante_rubia_macarra.py
 #   ->  _salidas/personajes/rubia_macarra/rubia_macarra.blend y sus vistas (__frente, __tres-cuartos, __perfil, __detras, __cara, __cara-perfil, __nariz, __nariz-frente, __ojos)
-# No modifica BASE-ESTILIZADA.blend: trabaja sobre lo cargado en memoria y guarda con otro nombre.
+# No modifica BASE-ESTILIZADA-REFINADA.blend: trabaja sobre lo cargado en memoria y guarda con otro nombre.
 import bpy, bmesh, os, sys, math
 from mathutils import Vector, Euler
 from mathutils.bvhtree import BVHTree
@@ -26,7 +26,7 @@ FORMA = dict(cara_larga=.1, craneo_ancho=.2, femenino=.9, frente_alta=.3,
              ojos_grandes=1.3, ojos_separados=.2, ojos_rasgados=1.4,
              nariz_larga=-.6, nariz_ancha=.1, nariz_proyectada=-.4, nariz_respingona=.5, M_Nariz_tamano=-.5,
              labios_gruesos=-.2, boca_ancha=.4)
-PIEZAS = dict(ojo_radio=.0240, ojo_fondo=.6, ojo_alto=.70, pupila=.38, iris=1.95, parpado=54, pliegue=8, lagrimal=.8, pestanas=.0038, rabillo=1.,
+PIEZAS = dict(ojo_radio=.0240, ojo_fondo=.6, ojo_alto=.70, pupila=.38, iris=1.95, parpado=54, pliegue=8, lagrimal=.8, pestanas=.0030, pestanas_estilo=1., pestanas_inf=.0008, rabillo=.8,
               ceja_int=-.0040, ceja_ext=.0048, ceja_grosor=.0034, ceja_arco=.0065, ceja_largo=1.4,
               sonrisa=.008, boca_abierta=.007, boca_ancho=.95, labio=.0019, labio_inf=1.3, arco_cupido=.6, dientes=1,
               nariz_tamano=.78, nariz_alas=1.0, nariz_puente=.72, nariz_punta=.3, nariz_bulbo=.0, nariz_arco=-.1,
@@ -98,13 +98,9 @@ def _aro(V, F, c, eu, ez, radio, hilo, nm=40, nh=8):
             th = 2 * math.pi * k / nh; V.append(c + rd * (radio + hilo * math.cos(th)) + en * (hilo * math.sin(th)))
     F += [[b0 + i * nh + k, b0 + ((i + 1) % nm) * nh + k, b0 + ((i + 1) % nm) * nh + (k + 1) % nh, b0 + i * nh + (k + 1) % nh] for i in range(nm) for k in range(nh)]
 
-def aros(radio=.024, hilo=.0012, giro=58, fuera=.008):
-    """Aros grandes y finos de plata colgados de los dos lóbulos, girados para que se vean de frente."""
-    pts, _ = _evaluada(D.objects[NOMBRE + '_orejas']); V = []; F = []
-    for sg in (1, -1):
-        lado = [q for q in pts if q.x * sg > 0]; zmin = min(q.z for q in lado); bajos = [q for q in lado if q.z < zmin + .004]
-        lob = sum(bajos, Vector()) / len(bajos); a = math.radians(giro) * sg
-        _aro(V, F, lob + Vector((sg * fuera, -.004, -radio + .0035)), Vector((math.sin(a), -math.cos(a), 0)), Vector((0, 0, 1)), radio, hilo, nm=56)
+def aros(radio=.024, hilo=.0012):
+    """Aros grandes y finos de plata colgados de los dos lóbulos, girados para que se vean de frente y medidos para no atravesar pelo ni cara."""
+    V, F, info = E['colgar_aros'](o, radio, hilo); print('AROS inclinación y puntos que tocan, por lado:', info)
     return _malla(NOMBRE + '_aros', V, F, _metal('MAT_Plata_' + NOMBRE, (.80, .80, .82)), o)
 
 def aro_nariz(radio=.0040, hilo=.00075, adelante=.0024):

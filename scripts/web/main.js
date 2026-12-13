@@ -8,7 +8,7 @@ const EX = ['alegre', 'enfado', 'sorpresa', 'triste'];
 const CONTROLES = [
   ['alegre', 0, 2, 'Alegre'], ['enfado', 0, 2, 'Enfado'], ['sorpresa', 0, 2, 'Sorpresa'], ['triste', 0, 2, 'Triste'],
   ['mandibula', 0, 1, 'Mandíbula'], ['boca_o', 0, 1, 'Boca «o»'], ['boca_e', 0, 1, 'Boca «e»'], ['parpadeo', 0, 1, 'Parpadeo'], ['guino_izq', 0, 1, 'Guiño izq.'], ['guino_der', 0, 1, 'Guiño der.'],
-  ['ceja_izq', -1, 1, 'Ceja izq.'], ['ceja_der', -1, 1, 'Ceja der.'], ['boca_lado', -1, 1, 'Boca ladeada'],
+  ['ceja_izq', -1, 1, 'Ceja izq.'], ['ceja_der', -1, 1, 'Ceja der.'], ['boca_lado', -1, 1, 'Boca ladeada'], ['mofletes', -1, 1, 'Mofletes'],
   ['mirada_x', -1, 1, 'Mirada lado'], ['mirada_z', -1, 1, 'Mirada alto'], ['pelo_x', -1, 1, 'Pelo lado'], ['pelo_y', -1, 1, 'Pelo atrás'],
   ['nod', -30, 30, 'Cabeceo °'], ['turn', -60, 60, 'Giro °'], ['tilt', -25, 25, 'Ladeo °'], ['sq', .7, 1.35, 'Estirar todo'], ['sqc', .7, 1.35, 'Estirar cabeza'], ['dz', -.02, .1, 'Altura'],
 ];
@@ -93,6 +93,12 @@ function valorClave(nm, c, extra) {
       return nm.includes('_a_') ? cl(1 - Math.abs(p - 1), 0, 1) : nm.includes('_b_') ? cl(1 - Math.abs(p - 2), 0, 1) : cl(p - 2, 0, 1);
     }
     case 'ladeo': return c.boca_lado;
+    // piel animable de BASE-ESTILIZADA-REFINADA (tabla PIEL de refinado.py): la cabeza y las piezas apoyadas en ella llevan estas claves
+    case 'piel_alegre': case 'piel_enfado': case 'piel_sorpresa': case 'piel_triste': { const v = cl(c[nm.slice(5)], 0, 2); return v <= 1 ? v * .6 : .6 + (v - 1) * .4; }
+    case 'piel_mofletes': return cl(c.mofletes, -1, 1);
+    case 'piel_guino_izq': return cl(c.guino_izq, 0, 1); case 'piel_guino_der': return cl(c.guino_der, 0, 1);
+    case 'piel_ladeo_izq': return cl(c.boca_lado, 0, 1); case 'piel_ladeo_der': return cl(-c.boca_lado, 0, 1);
+    case 'piel_ceja_izq': return cl(c.ceja_izq, -1, 1); case 'piel_ceja_der': return cl(c.ceja_der, -1, 1);
     case 'mirada_izq': return cl(c.mirada_x + extra.mx, 0, 1); case 'mirada_der': return cl(-(c.mirada_x + extra.mx), 0, 1);
     case 'mirada_arriba': return cl(c.mirada_z + extra.mz, 0, 1); case 'mirada_abajo': return cl(-(c.mirada_z + extra.mz), 0, 1);
     case 'mandibula': case 'mandibula_abre': return cl(c.mandibula, 0, 1.2);
