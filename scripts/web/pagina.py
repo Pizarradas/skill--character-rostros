@@ -5,7 +5,7 @@
 #   python scripts/web/pagina.py                 rehace todas las páginas de _salidas/web/ y el índice
 #   python scripts/web/pagina.py priya           solo la de priya (y el índice)
 #   python scripts/web/pagina.py --capturas      además saca con Chrome la captura de frente que enseña el índice
-import os, sys, re, base64, html, subprocess, shutil
+import os, sys, re, base64, html, subprocess, shutil, datetime
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(AQUI))
 import rutas as R
 
@@ -47,39 +47,53 @@ def chrome():
         if c and os.path.exists(c): return c
 
 def capturar(salida):
-    """Captura de frente, sin panel, para la ficha del índice. Devuelve la ruta o None si no hay Chrome."""
+    """Capturas de frente, sin panel, para la ficha del índice: una en claro y otra en oscuro. Devuelve la ruta de la clara o None si no hay Chrome."""
     c = chrome()
     if not c: return None
-    png = R.web(salida, 'web-frente', 'png')
-    subprocess.run([c, '--headless=new', '--window-size=720,720', '--virtual-time-budget=8000', '--hide-scrollbars', '--screenshot=' + png,
-                    'file:///' + R.web(salida).replace(os.sep, '/') + '#t=0&ui=0&cam=frente&tema=claro'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
-    return png if os.path.exists(png) else None
+    win = (lambda r: subprocess.run(['wslpath', '-w', r], capture_output=True, text=True).stdout.strip()) if c.startswith('/mnt/') else (lambda r: r)     # desde WSL, el Chrome de Windows quiere rutas de Windows
+    for tema, contenido in (('claro', 'web-frente'), ('oscuro', 'web-frente-oscuro')):
+        png = R.web(salida, contenido, 'png')
+        subprocess.run([c, '--headless=new', '--window-size=720,720', '--virtual-time-budget=8000', '--hide-scrollbars', '--screenshot=' + win(png),
+                        'file:///' + win(R.web(salida)).replace(os.sep, '/').replace('\\', '/') + '#t=0&ui=0&cam=frente&tema=' + tema], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
+    png = R.web(salida, 'web-frente', 'png'); return png if os.path.exists(png) else None
+
+MESES = ('ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic')
+def _fecha(t):
+    """(texto, ISO con huso) de un instante: «13 dic 2026 · 12:14», en la hora local de la máquina."""
+    d = datetime.datetime.fromtimestamp(t).astimezone(); return '%d\u00a0%s\u00a0%d\u00a0·\u00a0%02d:%02d' % (d.day, MESES[d.month - 1], d.year, d.hour, d.minute), d.isoformat(timespec='minutes')      # espacios duros: la fecha no se parte
+def _cuando(t): return '<time datetime="%s">%s</time>' % tuple(reversed(_fecha(t)))
+def _miles(n): return '{:,}'.format(int(n)).replace(',', '.')
 
 def indice():
-    """Escribe _salidas/web/PERSONAJES.html: una ficha por personaje con página, enlazada a ella."""
-    fichas = []
+    """Escribe _salidas/web/PERSONAJES.html: una ficha por personaje con página, enlazada a ella. «Actualizado» es la fecha del GLB (la última exportación)."""
+    fichas = []; ultima = 0
     for s in personajes():
         d = datos(s)
         if not d: continue
-        t = html.escape(d['titulo']); png = R.web(s, 'web-frente', 'png'); mb = os.path.getsize(R.web(s, None, 'glb')) / 2 ** 20
-        media = ('<img class="rostros-ficha__imagen" src="%s/%s" alt="" loading="lazy">' % (s, os.path.basename(png)) if os.path.exists(png)
-                 else '<div class="rostros-ficha" aria-hidden="true">%s</div>' % t[:1].upper())
-        pildoras = ['<span class="atom-pill atom-pill--neutral">%s MB</span>' % ('%.1f' % mb).replace('.', ',')]
-        if d['caras']: pildoras.insert(0, '<span class="atom-pill atom-pill--subtle">%s caras</span>' % '{:,}'.format(int(d['caras'])).replace(',', '.'))
+        t = html.escape(d['titulo']); png = R.web(s, 'web-frente', 'png'); osc = R.web(s, 'web-frente-oscuro', 'png'); glb = R.web(s, None, 'glb')
+        mb = os.path.getsize(glb) / 2 ** 20; mt = os.path.getmtime(glb); ultima = max(ultima, mt)
+        if os.path.exists(png):
+            fuente = '<source media="(prefers-color-scheme: dark)" srcset="%s/%s">' % (s, os.path.basename(osc)) if os.path.exists(osc) else ''
+            media = '<picture class="rostros-ficha__marco">%s<img class="rostros-ficha__imagen" src="%s/%s" alt="" width="720" height="720" loading="lazy"></picture>' % (fuente, s, os.path.basename(png))
+        else: media = '<div class="rostros-ficha" aria-hidden="true">%s</div>' % t[:1].upper()
+        filas = [('Actualizado', _cuando(mt) + ' <span class="rostros-ficha__hace" data-hace="%d"></span>' % int(mt))]
+        if d['caras']: filas.append(('Caras', _miles(d['caras'])))
+        filas.append(('Modelo GLB', ('%.1f' % mb).replace('.', ',') + ' MB'))
         fichas.append('''    <article class="mol-card layout-grid__col-xs-12 layout-grid__col-sm-6 layout-grid__col-lg-4">
       <div class="mol-card__media">%s</div>
       <h2 class="mol-card__title"><a class="mol-card__link" href="%s/%s.html">%s</a></h2>
-      <div class="mol-card__body"><p>Objeto <code>%s</code> de BASE-ESTILIZADA-REFINADA, con sus expresiones y pruebas de animación.</p></div>
-      <footer class="mol-card__footer"><div class="layout-cluster layout-cluster--between"><div class="mol-label-group">%s</div><a class="atom-btn atom-btn--secondary atom-btn--size-sm" href="%s/%s.glb" download aria-label="Descargar el GLB de %s">Descargar GLB</a></div></footer>
-    </article>''' % (media, s, s, t, html.escape(d['objeto']), ''.join(pildoras), s, s, t))
+      <p class="rostros-ficha__objeto">%s</p>
+      <div class="mol-card__body"><dl class="rostros-ficha__datos">%s</dl></div>
+      <footer class="mol-card__footer"><div class="layout-cluster"><a class="atom-btn atom-btn--secondary atom-btn--size-sm" href="%s/%s.glb" download aria-label="Descargar el GLB de %s">Descargar GLB</a></div></footer>
+    </article>''' % (media, s, s, t, html.escape(d['objeto']), ''.join('<div class="rostros-ficha__dato"><dt>%s</dt><dd>%s</dd></div>' % f for f in filas), s, s, t))
     if not fichas:
         fichas = ['''    <div class="mol-empty-state mol-empty-state--bordered layout-grid__col-xs-12">
       <h2 class="mol-empty-state__title">Todavía no hay ningún personaje exportado</h2>
       <p class="mol-empty-state__text">Exporta uno con <code>blender -b BASE-ESTILIZADA-REFINADA.blend -P scripts/web/exportar_web.py -- REP_Priya Priya</code> y aparecerá aquí.</p>
     </div>''']; resumen = 'Cabezas de BASE-ESTILIZADA-REFINADA exportadas a three.js.'
     else:
-        resumen = '%d %s de BASE-ESTILIZADA-REFINADA en three.js. Cada página es un archivo suelto con el modelo, el visor y sus pruebas de animación dentro.' % (
-            len(fichas), 'cabeza exportada' if len(fichas) == 1 else 'cabezas exportadas')
+        resumen = '%d %s de BASE-ESTILIZADA-REFINADA en three.js. Cada página es un archivo suelto con el modelo, el visor y sus pruebas de animación dentro. Última exportación: %s.' % (
+            len(fichas), 'cabeza exportada' if len(fichas) == 1 else 'cabezas exportadas', _cuando(ultima))
     destino = R.web_indice(); open(destino, 'w', encoding='utf-8').write(_rellena('plantilla_indice.html', dict(_estilos(), __RESUMEN__=resumen, __FICHAS__='\n'.join(fichas))))
     return destino
 

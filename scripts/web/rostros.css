@@ -40,6 +40,18 @@
   --rostros-deslizador-letra: var(--semantic-font-size-body-small);
   --rostros-deslizador-letra-valor: var(--semantic-font-size-caption);
   --rostros-ficha-alto: 16rem;
+  --rostros-ficha-proporcion: 4 / 3;
+  --rostros-ficha-encuadre: 50% 6%;
+  --rostros-ficha-objeto-color: var(--semantic-color-text-tertiary);
+  --rostros-ficha-objeto-letra: var(--semantic-font-size-caption);
+  --rostros-ficha-dato-relleno: var(--semantic-space-component-xs);
+  --rostros-ficha-dato-hueco: var(--semantic-space-inline-sm);
+  --rostros-ficha-dato-borde: var(--semantic-color-border-subtle);
+  --rostros-ficha-dato-nombre: var(--semantic-color-text-secondary);
+  --rostros-ficha-dato-valor: var(--semantic-color-text-primary);
+  --rostros-ficha-dato-nota: var(--semantic-color-text-tertiary);
+  --rostros-ficha-dato-letra: var(--semantic-font-size-body-small);
+  --rostros-ficha-dato-letra-valor: var(--semantic-font-size-caption);
   --rostros-ficha-fondo: var(--semantic-color-bg-tertiary);
   --rostros-ficha-color: var(--semantic-color-text-tertiary);
   --rostros-ficha-letra: var(--semantic-font-size-h1);
@@ -293,7 +305,17 @@
   .rostros-indice { padding-block: var(--rostros-indice-relleno); }
   /* syx-reuse: mirado mol-card__media (deja la imagen a su alto natural) y atom-avatar (redondo, para una persona) — hace falta un marco de alto fijo que recorte la captura, con la inicial cuando aún no hay captura */
   .rostros-ficha { display: grid; place-items: center; block-size: var(--rostros-ficha-alto); font-size: var(--rostros-ficha-letra); font-weight: var(--semantic-font-weight-bold); color: var(--rostros-ficha-color); background: var(--rostros-ficha-fondo); }
-  .rostros-ficha__imagen { display: block; inline-size: 100%; block-size: var(--rostros-ficha-alto); object-fit: cover; transition: transform var(--rostros-movimiento); }
+  .rostros-ficha { aspect-ratio: var(--rostros-ficha-proporcion); block-size: auto; }
+  .rostros-ficha__imagen { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--rostros-ficha-proporcion); object-fit: cover; object-position: var(--rostros-ficha-encuadre); background: var(--rostros-ficha-fondo); transition: transform var(--rostros-movimiento); }
+  .rostros-ficha__marco { display: block; overflow: hidden; }
+  /* syx-reuse: mirado atom-pill (insignia en mayúsculas: tres seguidas pesan más que el título) y atom-list (lista con viñeta, sin pares nombre–valor) — hace falta una lista de datos nombre–valor en filas, con las cifras alineadas */
+  .rostros-ficha__objeto { margin: 0; font-family: var(--rostros-cifras-familia); font-size: var(--rostros-ficha-objeto-letra); color: var(--rostros-ficha-objeto-color); }
+  .rostros-ficha__datos { display: grid; margin: 0; }
+  .rostros-ficha__dato { display: flex; align-items: baseline; justify-content: space-between; gap: var(--rostros-ficha-dato-hueco); padding-block: var(--rostros-ficha-dato-relleno); border-block-start: var(--semantic-border-width-thin) solid var(--rostros-ficha-dato-borde); }
+  .rostros-ficha__dato dt { font-size: var(--rostros-ficha-dato-letra); color: var(--rostros-ficha-dato-nombre); }
+  .rostros-ficha__dato dd { display: grid; justify-items: end; margin: 0; text-align: end; font-family: var(--rostros-cifras-familia); font-size: var(--rostros-ficha-dato-letra-valor); font-variant-numeric: tabular-nums; color: var(--rostros-ficha-dato-valor); }
+  .rostros-ficha__hace { color: var(--rostros-ficha-dato-nota); }
+  .rostros-ficha__hace:empty { display: none; }
   .mol-card:hover .rostros-ficha__imagen { transform: scale(var(--rostros-ficha-zoom)); }
   @media (prefers-reduced-motion: reduce) { .rostros-ficha__imagen { transition: none; } .mol-card:hover .rostros-ficha__imagen { transform: none; } }
 }

@@ -51,6 +51,9 @@ PROPS = {
     'pelo_largo': (1., .3, 2.5, 'Largo del pelo que cuelga por debajo de la línea de nacimiento'),
     'pelo_frente': (.164, .14, .19, 'Altura del nacimiento del pelo'),
     'pelo_grosor': (.016, .002, .02, 'Volumen del pelo'),
+    'pelo_nuca': (0., -.035, .02, 'Sube (+) o baja (-) la línea de nacimiento del pelo por detrás: de detrás de la oreja a la nuca. Con un recogido, bajarla para que no parezca rapada'),
+    'pelo_lados': (0., -.02, .02, 'Sube (+) o baja (-) la línea de nacimiento del pelo sobre la oreja y la sien: bajarla acerca el pelo a la oreja'),
+    'nariz_raiz': (0., 0., 1., 'Baja la raíz de la nariz hacia la punta: puente corto, nariz pequeña sin el palo entre los ojos (0 = nace entre los ojos)'),
     'patillas': (0., 0., 1.5, 'Patillas: cuña de pelo delante de la oreja; el valor es hasta dónde bajan (0 = sin patillas, 1 = hasta media oreja)'),
     'bigote': (0, 0, 1, 'Bigote'),
     'perilla': (0, 0, 1, 'Perilla'),
@@ -860,6 +863,7 @@ def construir(o):
             bl = math.exp(-((z - .072) / .011) ** 2)
             y -= nbu * .0030 * bl * cen; x *= 1 + nbu * .22 * bl                                                     # punta carnosa o fina
             x *= np_ + (na_ - np_) * st
+            if z > .074: z = .074 + (z - .074) * (1 - .7 * g('nariz_raiz'))                                          # raíz baja: el dorso se recoge hacia la punta
             return Vector((x, y, z))
         def adaptar(p):
             p = forma(p)
@@ -1121,7 +1125,7 @@ def construir(o):
     # --- pelo: casquete propio (rejilla de quads tendida sobre el cráneo hasta la línea de nacimiento) + mechones del peinado elegido
     est = int(g('pelo')); fr = g('pelo_frente'); gr = g('pelo_grosor'); pe = PEINADOS.get(est); CP = Vector((0, -.055, .105)); ZU = Vector((0, 0, 1))
     if pe:
-        linea = pe['linea'](fr)
+        linea = [(a, z + g('pelo_nuca') * max(0., min(1., (a - 124) / 26)) + g('pelo_lados') * max(0., 1 - abs(a - 93) / 45)) for a, z in pe['linea'](fr)]      # pelo_nuca: de detrás de la oreja a la nuca · pelo_lados: sobre la oreja y la sien
         def z_linea(fi):
             fi = abs((fi + 180) % 360 - 180)
             for (a0, z0_), (a1, z1_) in zip(linea, linea[1:]):

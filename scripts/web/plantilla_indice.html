@@ -20,5 +20,12 @@
 __FICHAS__
   </div>
 </main>
+<script>
+// «hace 2 h» junto a cada fecha: se calcula al abrir la página, así no envejece con el archivo
+for (const e of document.querySelectorAll('[data-hace]')) {
+  const s = Date.now() / 1000 - e.dataset.hace, f = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
+  e.textContent = (s < 3600 ? f.format(-Math.max(1, Math.round(s / 60)), 'minute') : s < 86400 ? f.format(-Math.round(s / 3600), 'hour') : f.format(-Math.round(s / 86400), 'day'));
+}
+</script>
 </body>
 </html>

@@ -33,6 +33,7 @@ scripts/
   variante_luchador.py      otro, con accesorio (cinta en la frente)
   variante_rubia_macarra.py otro, con pelo largo y pendientes
   variante_teo.py           otro sin referencia, con hoja de expresiones y mapa de parches
+  variante_chica_mono.py    otro a partir de bocetos a lápiz: cabeza grande, ojos enormes, nariz de botón y moño
   comprobar.py              comprueba que las bases y la raíz están en orden antes de subir cambios
   web/                      página three.js de una cabeza estilizada
   pruebas/                  sondas de animación (12 principios)
