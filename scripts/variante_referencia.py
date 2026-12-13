@@ -9,7 +9,7 @@ from mathutils import Vector, Euler
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rutas as R
-D = bpy.data; NOMBRE = 'VAR_Referencia'; SALIDA = 'variante_referencia'        # NOMBRE: objeto en Blender · SALIDA: nombre de los archivos
+D = bpy.data; NOMBRE = 'VAR_Referencia'; SALIDA = 'variante_referencia'; TITULO = 'Lucía'        # NOMBRE: objeto en Blender · SALIDA: nombre de los archivos
 E = {}; exec(compile(D.texts['EST_reajustar.py'].as_string().replace("if __name__ == '__main__': reajustar_seleccion()", ''), 'EST_reajustar.py', 'exec'), E)
 
 FORMA = dict(cara_larga=.4, cara_ancha=.0, craneo_alto=.3, frente_alta=.4, femenino=1.2,
@@ -20,7 +20,7 @@ FORMA = dict(cara_larga=.4, cara_ancha=.0, craneo_alto=.3, frente_alta=.4, femen
              labios_gruesos=1.5, boca_ancha=-.6, orejas_grandes=.3)
 PIEZAS = dict(ojo_radio=.025, ojo_fondo=.6, ojo_alto=.76, pupila=.6, iris=1.5, parpado=62, pestanas=.0032, rabillo=1., mirada_x=-14,
               ceja_int=-.0055, ceja_ext=.0045, ceja_grosor=.0078, ceja_arco=.0036, ceja_largo=1.38,
-              sonrisa=-.001, boca_ancho=.68, labio=.0034, labio_inf=1.25, arco_cupido=.8, dientes=0,
+              sonrisa=-.001, boca_ancho=.68, labio=.0034, labio_inf=1.25, arco_cupido=.8, dientes=1,
               nariz_tamano=.78, nariz_alas=1.2, nariz_puente=.72, nariz_punta=.3, nariz_bulbo=.6, nariz_arco=-.5,
               pelo=12, pelo_largo=2.5, pelo_frente=.184, pelo_grosor=.008,
               oreja=.037, oreja_angulo=27, cuello_radio=.028, cuello_largo=.12)
@@ -28,7 +28,7 @@ PIEZAS = dict(ojo_radio=.025, ojo_fondo=.6, ojo_alto=.76, pupila=.6, iris=1.5, p
 COLORES = dict(Piel=(.85, .36, .20), Pelo=(.028, .012, .010), Labio=(.60, .14, .10), Iris=(.10, .04, .02))
 
 base = D.objects['EST_cabeza']
-o = base.copy(); o.data = base.data.copy(); o.name = o.data.name = NOMBRE
+o = base.copy(); o.data = base.data.copy(); o.name = o.data.name = NOMBRE; o['titulo'] = TITULO; o['salida'] = SALIDA
 col = D.collections.new('COL_Variante'); bpy.context.scene.collection.children.link(col); col.objects.link(o)
 for c in [c for c in o.users_collection if c is not col]: c.objects.unlink(o)
 o.parent = None; o.matrix_parent_inverse.identity(); o.location = (0, 0, 0); o.rotation_euler = (0, 0, 0)        # la copia hereda el montaje de la base: se suelta

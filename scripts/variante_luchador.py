@@ -10,7 +10,7 @@ from mathutils import Vector, Euler
 from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rutas as R
-D = bpy.data; NOMBRE = 'VAR_Luchador'; SALIDA = 'luchador_cinta'        # NOMBRE: objeto en Blender · SALIDA: nombre de los archivos
+D = bpy.data; NOMBRE = 'VAR_Luchador'; SALIDA = 'luchador_cinta'; TITULO = 'Bruno'        # NOMBRE: objeto en Blender · SALIDA: nombre de los archivos
 E = {}; exec(compile(D.texts['EST_reajustar.py'].as_string().replace("if __name__ == '__main__': reajustar_seleccion()", ''), 'EST_reajustar.py', 'exec'), E)
 
 FORMA = dict(cara_ancha=.15, cara_larga=.15, craneo_ancho=.3, frente_ancha=.5,
@@ -20,7 +20,7 @@ FORMA = dict(cara_ancha=.15, cara_larga=.15, craneo_ancho=.3, frente_ancha=.5,
              nariz_ancha=-.35, nariz_proyectada=.85, puente_alto=1.1, nariz_larga=0., labios_gruesos=.2, boca_ancha=-.3)
 PIEZAS = dict(ojo_dx=-.0050, ojo_radio=.0260, ojo_fondo=.62, ojo_alto=.67, pupila=.40, iris=1.35, mirada_abre=11, parpado=56, pliegue=9, lagrimal=.6, pestanas=.0026, pestanas_estilo=-1., pestanas_inf=.0005, rabillo=0.,
               ceja_int=-.0120, ceja_ext=.0060, ceja_grosor=.0115, ceja_arco=0., ceja_largo=1.6,
-              sonrisa=-.003, boca_ancho=.66, labio=.0019, labio_inf=1.35, arco_cupido=.45, dientes=0,
+              sonrisa=-.003, boca_ancho=.66, labio=.0019, labio_inf=1.35, arco_cupido=.45, dientes=1,
               nariz_tamano=1.0, nariz_alas=.88, nariz_puente=.68, nariz_punta=-.1, nariz_bulbo=-.7, nariz_arco=.1,
               pelo=14, patillas=1., pelo_largo=1., pelo_frente=.170, pelo_grosor=.016,
               oreja=.031, oreja_detalle=1, oreja_angulo=20, cuello_radio=.054, cuello_largo=.07)
@@ -28,7 +28,7 @@ PIEZAS = dict(ojo_dx=-.0050, ojo_radio=.0260, ojo_fondo=.62, ojo_alto=.67, pupil
 COLORES = dict(Piel=(.88, .47, .28), Pelo=(.035, .026, .021), Labio=(.42, .19, .15), Iris=(.075, .04, .025))
 
 base = D.objects['EST_cabeza']
-o = base.copy(); o.data = base.data.copy(); o.name = o.data.name = NOMBRE
+o = base.copy(); o.data = base.data.copy(); o.name = o.data.name = NOMBRE; o['titulo'] = TITULO; o['salida'] = SALIDA
 col = D.collections.new('COL_Variante'); bpy.context.scene.collection.children.link(col); col.objects.link(o)
 for c in [c for c in o.users_collection if c is not col]: c.objects.unlink(o)
 o.parent = None; o.matrix_parent_inverse.identity(); o.location = (0, 0, 0); o.rotation_euler = (0, 0, 0)        # la copia hereda el montaje de la base: se suelta

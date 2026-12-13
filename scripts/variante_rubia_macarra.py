@@ -17,7 +17,7 @@ from mathutils import Vector, Euler
 from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rutas as R
-D = bpy.data; NOMBRE = 'VAR_Rubia'; SALIDA = 'rubia_macarra'        # NOMBRE: objeto en Blender · SALIDA: nombre de los archivos
+D = bpy.data; NOMBRE = 'VAR_Rubia'; SALIDA = 'rubia_macarra'; TITULO = 'Vera'        # NOMBRE: objeto en Blender · SALIDA: nombre de los archivos
 E = {}; exec(compile(D.texts['EST_reajustar.py'].as_string().replace("if __name__ == '__main__': reajustar_seleccion()", ''), 'EST_reajustar.py', 'exec'), E)
 
 FORMA = dict(cara_larga=.1, craneo_ancho=.2, femenino=.9, frente_alta=.3,
@@ -54,7 +54,7 @@ def _mono_deshecho():
 E['PEINADOS'][5] = _mono_deshecho()
 
 base = D.objects['EST_cabeza']
-o = base.copy(); o.data = base.data.copy(); o.name = o.data.name = NOMBRE
+o = base.copy(); o.data = base.data.copy(); o.name = o.data.name = NOMBRE; o['titulo'] = TITULO; o['salida'] = SALIDA
 col = D.collections.new('COL_Variante'); bpy.context.scene.collection.children.link(col); col.objects.link(o)
 for c in [c for c in o.users_collection if c is not col]: c.objects.unlink(o)
 o.parent = None; o.matrix_parent_inverse.identity(); o.location = (0, 0, 0); o.rotation_euler = (0, 0, 0)        # la copia hereda el montaje de la base: se suelta

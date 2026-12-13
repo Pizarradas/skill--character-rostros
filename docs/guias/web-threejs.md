@@ -10,7 +10,7 @@ blender -b <archivo.blend> -P scripts/web/exportar_web.py -- <objeto> [título] 
 
 ```
 blender -b BASE-ESTILIZADA-REFINADA.blend -P scripts/web/exportar_web.py -- REP_Priya Priya
-blender -b _salidas/personajes/variante_referencia/variante_referencia.blend -P scripts/web/exportar_web.py -- VAR_Referencia "Variante de referencia" variante_referencia
+blender -b _salidas/personajes/variante_referencia/variante_referencia.blend -P scripts/web/exportar_web.py -- VAR_Referencia
 ```
 
 → `_salidas/web/<nombre>/<nombre>.html` (se abre con doble clic, 7–13 MB), `<nombre>.glb`, la captura `<nombre>__web-frente.png` y el índice `_salidas/web/PERSONAJES.html`, con una ficha por personaje. `<objeto>` es una cabeza con `est_base` y montaje; si no existe, el guion lista las que hay. No guarda el `.blend`. No hace falta Node.

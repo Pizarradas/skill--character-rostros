@@ -2,6 +2,7 @@
 # en una página suelta que se abre con doble clic.
 # Uso (desde la raíz del proyecto):  blender -b <archivo.blend> -P scripts/web/exportar_web.py -- <objeto> [título] [nombre_de_salida]
 #   blender -b BASE-ESTILIZADA-REFINADA.blend -P scripts/web/exportar_web.py -- REP_Priya Priya priya
+# Un personaje hecho con scripts/variante_*.py ya lleva su nombre propio y su carpeta (TITULO y SALIDA del guion): basta con  -- <objeto>
 #   ->  _salidas/web/priya/priya.html y priya.glb, y rehace el índice _salidas/web/PERSONAJES.html
 # La página (plantilla.html) va sobre SYX: la monta pagina.py, que también sirve suelto para rehacerla sin exportar de nuevo.
 # No guarda el .blend: lo que hornea se queda en memoria. El visor (visor.min.js) ya viene compilado; solo hay que recompilarlo
@@ -14,11 +15,12 @@ import rutas as R, pagina
 
 arg = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 if not arg: raise SystemExit('Falta el objeto: blender -b <archivo.blend> -P scripts/web/exportar_web.py -- <objeto> [título] [nombre_de_salida]')
-N = arg[0]; TITULO = arg[1] if len(arg) > 1 else N.split('_', 1)[-1]; SALIDA = arg[2] if len(arg) > 2 else R.slug(TITULO)
-D = bpy.data
+N = arg[0]; D = bpy.data
 if N not in D.objects or not D.objects[N].get('est_base'):
     raise SystemExit('%r no es una cabeza de BASE-ESTILIZADA-REFINADA. Cabezas de este archivo: %s' % (N, ', '.join(sorted(o.name for o in D.objects if o.get('est_base')))))
 o = D.objects[N]
+# título y carpeta: los del comando o, si faltan, los que el guion del personaje dejó en la cabeza (propiedades 'titulo' y 'salida')
+TITULO = arg[1] if len(arg) > 1 else o.get('titulo') or N.split('_', 1)[-1]; SALIDA = arg[2] if len(arg) > 2 else o.get('salida') or R.slug(TITULO)
 if not (o.parent and o.parent.parent): raise SystemExit('%r no tiene montaje (raíz -> giro -> cabeza): ejecuta montar(o) de EST_reajustar.py' % N)
 raiz = o.parent.parent; fam = [raiz] + list(raiz.children_recursive); ANIM_CABEZA = ('mandibula_abre', 'mandibula_sorpresa')
 def dg(): bpy.context.view_layer.update(); return bpy.context.evaluated_depsgraph_get()

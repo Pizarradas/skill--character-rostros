@@ -34,6 +34,7 @@ Valores: ±0,2 a ±0,6 dan rostros creíbles; `femenino` y `suave` ≤ 1. Los de
 
 1. Copiar `scripts/variante_referencia.py` a `scripts/variante_<nombre>.py` y cambiar:
    - `NOMBRE` (objeto en Blender, `VAR_<Nombre>`) y `SALIDA` (nombre de archivos, `<nombre>`).
+   - `TITULO`: el **nombre propio** del personaje (Bruno, Vera, Lucía, Noa, Teo…), no una descripción («Luchador de la cinta»). Es el que sale en su página y en el índice web; se guarda en la cabeza (`titulo`, y `salida` con la carpeta) y `exportar_web.py` lo lee de ahí. No repitas un nombre del reparto de la base (Amara, Hiro, Ingrid, Kofi, Mateo, Omar, Priya).
    - `FORMA`: claves de forma de la cabeza.
    - `PIEZAS`: propiedades `est_*` sin el prefijo.
    - `COLORES`: `Piel`, `Pelo`, `Labio`, `Iris`, **en lineal**.

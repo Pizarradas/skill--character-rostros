@@ -39,6 +39,8 @@ PROPS = {
     'labio_inf': (1.3, .5, 2.5, 'Grosor del labio inferior respecto al superior'),
     'arco_cupido': (.35, 0., 1., 'Arco de Cupido del labio superior (0 = liso)'),
     'dientes': (1, 0, 2, 'Dientes: 0 ninguno · 1 arriba · 2 arriba y abajo'),
+    'dientes_alto': (1., .3, 2., 'Cuánto asoman los dientes al abrir la boca'),
+    'lengua': (0, 0, 1, 'Lengua: 0 no · 1 sí (solo luce en bocas muy abiertas)'),
     'nariz_bola': (0., 0., .025, 'Radio de la nariz de bola (0 = nariz de la malla)'),
     'nariz_tamano': (1., .5, 1.6, 'Tamaño de la nariz modelada (ancho y proyección)'),
     'nariz_alas': (1., .55, 1.7, 'Ancho de las alas y la punta de la nariz'),
@@ -1086,25 +1088,45 @@ def construir(o):
             # interior: KF filas entre el labio de arriba y el de abajo, cada una apoyada en la superficie (si no, al abrir la boca se hunde bajo la piel)
             for r_ in range(1, KF + 1):
                 for i in range(1, m):
-                    q = V[up(i)].lerp(V[lo(i)], r_ / (KF + 1)); len_ = .0005 if r_ >= 3 and 4 <= i <= m - 4 else 0.      # la lengua abulta un poco
-                    V.append(Vector((q.x, sf(q.x, q.z) - base - fondo + .0002 - len_, q.z)))
+                    q = V[up(i)].lerp(V[lo(i)], r_ / (KF + 1)); V.append(Vector((q.x, sf(q.x, q.z) - base - fondo + .0002, q.z)))
             def fil(r_, i): return up(i) if r_ == 0 else lo(i) if r_ == KF + 1 else M0 + (r_ - 1) * (m - 1) + i - 1
             for r_ in range(KF + 1):
                 for i in range(1, m - 1):
-                    F.append([fil(r_, i), fil(r_, i + 1), fil(r_ + 1, i + 1), fil(r_ + 1, i)]); mi.append(3 if r_ >= 3 and 3 <= i <= m - 4 else 1)
+                    F.append([fil(r_, i), fil(r_, i + 1), fil(r_ + 1, i + 1), fil(r_ + 1, i)]); mi.append(1)
             F += [[up(0), up(1), fil(1, 1), fil(2, 1)], [up(0), fil(2, 1), fil(3, 1), lo(1)], [up(m), fil(2, m - 1), fil(1, m - 1), up(m - 1)], [up(m), lo(m - 1), fil(3, m - 1), fil(2, m - 1)]]; mi += [1] * 4
+            # lengua: un montículo de borde redondo que nace tras el labio de abajo y abulta hacia delante. Es una pieza con su contorno, no caras del
+            # interior pintadas de rosa: pintada salía como una banda de esquinas cuadradas pegada al labio, que se leía como encía o dientes de abajo.
+            # Con la boca cerrada tiene alto cero y queda escondida tras el labio; nunca pasa de media abertura ni toca el labio de arriba.
+            def corte(f, x):                    # altura de la pared interior del labio (f = up o lo) en x
+                x = max(V[f(0)].x, min(V[f(m)].x, x))
+                for i in range(m):
+                    a_, b_ = V[f(i)], V[f(i + 1)]
+                    if x <= b_.x or i == m - 1: return a_.z + (b_.z - a_.z) * (x - a_.x) / max(b_.x - a_.x, 1e-9)
+            if int(g('lengua')):
+                wt = .58 * w; alto = min(.0080, .6 * max(0., corte(up, 0) - corte(lo, 0) - .0030)); b0 = len(V); NX, NZ = 8, 4; zl0 = corte(lo, 0)      # no asoma hasta que la boca abre 3 mm: en una rendija se leía como un tercer labio
+                for j_ in range(NX + 1):
+                    x = wt * (-1 + 2 * j_ / NX); e_ = max(0., 1 - (x / wt) ** 2) ** .5; zl = corte(lo, x); ht = min(max(0., zl0 + alto * (1 - .3 * (x / wt) ** 2) - zl) * e_ ** .6, .8 * max(0., corte(up, x) - zl))      # el borde de arriba es un arco, aunque el labio de abajo haga una U
+                    # la rejilla baja 2 mm por detrás del labio de abajo (entre el labio y la piel, no se ve): así sus caras nunca tienen área cero. Con la boca
+                    # cerrada la lengua no tiene alto y, si la rejilla se aplastara en una línea, sus normales serían basura y en el visor web saldría moteada.
+                    for r_ in range(NZ + 1):
+                        z = zl - .002 + (.002 + ht) * r_ / NZ; fr_ = (z - zl) / ht if ht > 1e-6 else 0.
+                        if fr_ <= 0: V.append(Vector((x, sf(x, z) - base * .5, z))); continue
+                        lomo = .0004 + .0008 * e_ * math.sin(math.pi * (.1 + .8 * fr_)) * min(1., alto / .002)      # los .4 mm fijos la separan del fondo
+                        if nd > 1: lomo = min(lomo, min(.0016, pr * .42) - fondo - .0002)                # con dientes abajo, la lengua queda detrás de ellos
+                        V.append(Vector((x, sf(x, z) - base - fondo + .0002 - lomo, z)))
+                F += [[b0 + j_ * (NZ + 1) + r_, b0 + (j_ + 1) * (NZ + 1) + r_, b0 + (j_ + 1) * (NZ + 1) + r_ + 1, b0 + j_ * (NZ + 1) + r_ + 1] for j_ in range(NX) for r_ in range(NZ)]; mi += [3] * (NX * NZ)
             for fila in range(nd):              # dientes: banda curva escondida tras el labio, asoma al abrir la boca
                 b0 = len(V)
                 for j_ in range(9):
                     x = -.8 * w + 1.6 * w * j_ / 8; uu = max(0, 1 - (x / w) ** 2)
-                    if fila == 0: z0_ = zb(x) + op * .35 * uu + .0012; hh = -(.0010 + min(op * .42 * uu ** .5, .0055))
-                    else: z0_ = zb(x) - (op + oj) * uu - .0012; hh = .0010 + min((op + oj) * .28 * uu ** .5, .004)
+                    if fila == 0: z0_ = zb(x) + op * .35 * uu + .0012; hh = -(.0010 + min(op * .42 * uu ** .5, .0055)) * g('dientes_alto')
+                    else: z0_ = zb(x) - (op + oj) * uu - .0012; hh = (.0010 + min((op + oj) * .28 * uu ** .5, .004)) * g('dientes_alto')
                     for r_ in range(3):
                         z = z0_ + hh * r_ / 2; V.append(Vector((x, sf(x, z) - base - min(.0016, pr * .42), z)))
                 F += [[b0 + j_ * 3 + r_, b0 + (j_ + 1) * 3 + r_, b0 + (j_ + 1) * 3 + r_ + 1, b0 + j_ * 3 + r_ + 1] for j_ in range(8) for r_ in range(2)]; mi += [2] * 16
             return V, F, mi
         V, F, mi = boca(g('sonrisa'), g('boca_abierta'), 1)
-        bo_ = _obj(N + '_boca', _mesh(V, F, mi), o, [mat('MAT_Labio_' + N, (.55, .25, .24)), mat('MAT_EST_BocaInterior', (.12, .02, .03)), mat('MAT_EST_Dientes', (.95, .94, .90)), mat('MAT_EST_Lengua', (.62, .22, .25))])
+        bo_ = _obj(N + '_boca', _mesh(V, F, mi), o, [mat('MAT_Labio_' + N, (.55, .25, .24)), mat('MAT_EST_BocaInterior', (.040, .006, .010)), mat('MAT_EST_Dientes', (.95, .94, .90)), mat('MAT_EST_Lengua', (.40, .085, .11))])
         bm_ = bmesh.new(); bm_.from_mesh(bo_.data); bm_.faces.ensure_lookup_table()
         for f in bm_.faces:                    # todas las caras miran hacia delante
             if f.normal.y > 0: f.normal_flip()

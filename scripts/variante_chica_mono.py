@@ -17,7 +17,7 @@ from mathutils import Vector, Euler
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rutas as R
 import utilidades as PR
-D = bpy.data; NOMBRE = 'VAR_ChicaMono'; SALIDA = 'chica_mono'
+D = bpy.data; NOMBRE = 'VAR_ChicaMono'; SALIDA = 'chica_mono'; TITULO = 'Noa'
 if '--' in sys.argv and sys.argv[sys.argv.index('--') + 1:]: SALIDA = R.slug(sys.argv[sys.argv.index('--') + 1])      # otro nombre de salida (p. ej. si el .blend está abierto)
 E = {}; exec(compile(D.texts['EST_reajustar.py'].as_string().replace("if __name__ == '__main__': reajustar_seleccion()", ''), 'EST_reajustar.py', 'exec'), E)
 assert 'PIEZAS_ANAT' in E, 'este personaje necesita BASE-ESTILIZADA-REFINADA.blend'
@@ -40,7 +40,7 @@ GESTOS = [('neutra', {}), ('ceño', dict(enfado=1.5, ceja_izq=-.6, ceja_der=-.6)
           ('alegre', dict(alegre=1.5)), ('triste', dict(triste=1.6, mirada_z=-.6)), ('carcajada', dict(alegre=2, mandibula=.8, parpadeo=.8, estirar=.2))]
 
 base = D.objects['EST_cabeza']
-o = base.copy(); o.data = base.data.copy(); o.name = o.data.name = NOMBRE; o.animation_data_clear()
+o = base.copy(); o.data = base.data.copy(); o.name = o.data.name = NOMBRE; o['titulo'] = TITULO; o['salida'] = SALIDA; o.animation_data_clear()
 col = D.collections.new('COL_Variante'); bpy.context.scene.collection.children.link(col); col.objects.link(o)
 for c in [c for c in o.users_collection if c is not col]: c.objects.unlink(o)
 o.parent = None; o.matrix_parent_inverse.identity(); o.location = (0, 0, 0); o.rotation_euler = (0, 0, 0)        # la copia hereda el montaje de la base: se suelta
